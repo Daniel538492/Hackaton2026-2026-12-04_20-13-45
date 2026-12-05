@@ -142,7 +142,7 @@ namespace SantaHeist
             foreach (var st in gm.Sack) if (!gm.IsOnList(st.itemId)) extras++;
             if (extras > 0) sb.AppendLine($"<color=#aaaaaa>+ spoza listy: {extras}</color>");
             if (!gm.Delivered)
-                sb.AppendLine($"<color=#ffd54a>Prezenty do oddania: {gm.ToDeliver.Count}\n→ pod choinkę w salonie</color>");
+                sb.AppendLine($"<color=#ffd54a>Prezenty do oddania: {gm.ToDeliver.Count}\n→ pod choinkę {(gm.House != null && gm.House.GetComponent<RandomTree>() ? "(gdzieś w domu – szukaj!)" : "w salonie")}</color>");
             var listRect = new Rect(20 * s, 20 * s, 380 * s, (60 + 34 * (gm.House.shoppingList.Count + 3)) * s);
             Fill(listRect, Panel);
             GUI.Label(Inset(listRect, 14 * s), sb.ToString(), text);
