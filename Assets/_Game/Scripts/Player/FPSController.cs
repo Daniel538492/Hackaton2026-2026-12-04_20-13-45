@@ -1,0 +1,219 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace SantaHeist
+{
+    /// Prototypowy kontroler FPS Mikołaja: chód, bieg (głośny), kucanie (cichy, pod laserami),
+    /// hałas kroków na skrzypiących deskach, popychanie wazonów, chowanie się.
+    [RequireComponent(typeof(CharacterController))]
+    public class FPSController : MonoBehaviour
+    {
+        public Transform cameraPivot;
+
+        [Header("Ruch (m/s)")]
+        public float walkSpeed = 3f;
+        public float sprintSpeed = 5.5f;
+        public float crouchSpeed = 1.6f;
+        public float gravity = -20f;
+
+        [Header("Mysz")]
+        public float mouseSensitivity = 0.1f;
+
+        [Header("Wysokość")]
+        public float standHeight = 1.8f;
+        public float crouchHeight = 1.0f;
+        public float eyeBelowTop = 0.15f;
+
+        [Header("Hałas")]
+        public float sprintNoise = 6f;
+        public float stepInterval = 0.5f;
+        public float pushImpulse = 0.35f;
+
+        [Header("Kondycja (bieg)")]
+        [Tooltip("Ile sekund biegu na pełnym pasku")]
+        public float sprintDuration = 4f;
+        [Tooltip("Ile sekund trwa odnowienie pełnego paska")]
+        public float staminaRegenTime = 6f;
+        [Tooltip("Po ilu sekundach od biegu zaczyna się odnawiać")]
+        public float staminaRegenDelay = 0.8f;
+        [Tooltip("Po wyczerpaniu można znów biec dopiero od tego poziomu")]
+        public float staminaRecoverLevel = 0.35f;
+
+        public bool ControlEnabled { get; set; }
+        public bool IsHidden { get; private set; }
+        public bool IsCrouching { get; private set; }
+        public bool IsSprinting { get; private set; }
+        public bool IsMoving { get; private set; }
+        public float Stamina { get; private set; } = 1f;
+        public bool Exhausted { get; private set; }
+        public float Height => cc.height;
+        public Vector3 EyePosition => cameraPivot.position;
+        public Vector3 ChestPosition => transform.position + Vector3.up * (cc.height * 0.5f);
+        public PlayerInteraction Interaction { get; private set; }
+
+        [System.NonSerialized] public CreakyFloor currentCreaky;
+
+        CharacterController cc;
+        float pitch, vy, stepTimer, regenWait;
+
+        void Awake()
+        {
+            cc = GetComponent<CharacterController>();
+            Interaction = GetComponent<PlayerInteraction>();
+        }
+
+        public void Teleport(Transform point)
+        {
+            cc.enabled = false;
+            transform.SetPositionAndRotation(point.position, Quaternion.Euler(0f, point.eulerAngles.y, 0f));
+            pitch = 0f;
+            vy = 0f;
+            IsHidden = false;
+            IsCrouching = false;
+            cc.height = standHeight;
+            cc.center = new Vector3(0f, standHeight / 2f, 0f);
+            currentCreaky = null;
+            Stamina = 1f;
+            Exhausted = false;
+            cc.enabled = true;
+            ApplyCamera();
+        }
+
+        /// Chowanie się / wychodzenie z kryjówki. facing = kierunek „do pokoju”.
+        public void SetHidden(bool hidden, Vector3 position, Vector3 facing)
+        {
+            cc.enabled = false;
+            facing.y = 0f;
+            transform.SetPositionAndRotation(position,
+                facing.sqrMagnitude > 0.001f ? Quaternion.LookRotation(facing) : transform.rotation);
+            pitch = 0f;
+            IsHidden = hidden;
+            IsMoving = false;
+            IsSprinting = false;
+            currentCreaky = null;
+            if (!hidden) cc.enabled = true;
+            ApplyCamera();
+        }
+
+        void Update()
+        {
+            if (!ControlEnabled)
+            {
+                IsMoving = false;
+                IsSprinting = false;
+                return;
+            }
+
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            if (kb == null) return;
+
+            if (mouse != null)
+            {
+                Vector2 md = mouse.delta.ReadValue() * mouseSensitivity;
+                transform.Rotate(0f, md.x, 0f);
+                pitch = Mathf.Clamp(pitch - md.y, -85f, 85f);
+            }
+
+            if (IsHidden)
+            {
+                IsSprinting = false;
+                UpdateStamina();
+                ApplyCamera();
+                return;
+            }
+
+            // kucanie
+            bool wantCrouch = kb.cKey.isPressed || kb.leftCtrlKey.isPressed;
+            if (!wantCrouch && IsCrouching && !CanStand()) wantCrouch = true;
+            IsCrouching = wantCrouch;
+            float targetH = IsCrouching ? crouchHeight : standHeight;
+            if (!Mathf.Approximately(cc.height, targetH))
+            {
+                cc.height = Mathf.MoveTowards(cc.height, targetH, 5f * Time.deltaTime);
+                cc.center = new Vector3(0f, cc.height / 2f, 0f);
+            }
+
+            // ruch
+            var input = new Vector2(
+                (kb.dKey.isPressed ? 1 : 0) - (kb.aKey.isPressed ? 1 : 0),
+                (kb.wKey.isPressed ? 1 : 0) - (kb.sKey.isPressed ? 1 : 0));
+            if (input.sqrMagnitude > 1f) input.Normalize();
+            IsMoving = input.sqrMagnitude > 0.01f;
+            IsSprinting = IsMoving && !IsCrouching && kb.leftShiftKey.isPressed && !Exhausted && Stamina > 0f;
+            UpdateStamina();
+            float speed = IsCrouching ? crouchSpeed : IsSprinting ? sprintSpeed : walkSpeed;
+
+            Vector3 move = (transform.right * input.x + transform.forward * input.y) * speed;
+            if (cc.isGrounded && vy < 0f) vy = -2f;
+            vy += gravity * Time.deltaTime;
+            move.y = vy;
+            cc.Move(move * Time.deltaTime);
+            ApplyCamera();
+
+            // kroki
+            if (IsMoving && cc.isGrounded)
+            {
+                stepTimer -= Time.deltaTime * (speed / walkSpeed);
+                if (stepTimer <= 0f)
+                {
+                    stepTimer = stepInterval;
+                    Step();
+                }
+            }
+            else stepTimer = Mathf.Min(stepTimer, 0.1f);
+        }
+
+        void UpdateStamina()
+        {
+            if (IsSprinting)
+            {
+                Stamina = Mathf.Max(0f, Stamina - Time.deltaTime / sprintDuration);
+                regenWait = staminaRegenDelay;
+                if (Stamina <= 0f) Exhausted = true;
+            }
+            else
+            {
+                regenWait -= Time.deltaTime;
+                if (regenWait <= 0f) Stamina = Mathf.Min(1f, Stamina + Time.deltaTime / staminaRegenTime);
+                if (Exhausted && Stamina >= staminaRecoverLevel) Exhausted = false;
+            }
+        }
+
+        void ApplyCamera()
+        {
+            cameraPivot.localPosition = new Vector3(0f, cc.height - eyeBelowTop, 0f);
+            cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        }
+
+        void Step()
+        {
+            float radius = IsSprinting ? sprintNoise : 0f;
+            if (currentCreaky != null && !IsCrouching)
+            {
+                radius = Mathf.Max(radius, IsSprinting ? currentCreaky.sprintRadius : currentCreaky.walkRadius);
+                Sfx.Play(Sfx.Creak, transform.position, IsSprinting ? 1f : 0.7f);
+            }
+            if (radius > 0f) NoiseSystem.Emit(transform.position, radius);
+        }
+
+        bool CanStand()
+        {
+            Vector3 start = transform.position + Vector3.up * cc.radius;
+            float dist = standHeight - cc.radius * 2f + 0.05f;
+            return !Physics.SphereCast(start, cc.radius * 0.9f, Vector3.up, out _, dist,
+                ~(1 << HouseNav.IgnoreRaycastLayer), QueryTriggerInteraction.Ignore);
+        }
+
+        void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            var rb = hit.rigidbody;
+            if (rb == null || rb.isKinematic) return;
+            if (hit.moveDirection.y < -0.3f) return;
+            var dir = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z).normalized;
+            float top = hit.collider.bounds.max.y;
+            var at = new Vector3(hit.point.x, Mathf.Lerp(hit.point.y, top, 0.8f), hit.point.z);
+            rb.AddForceAtPosition(dir * pushImpulse * (IsSprinting ? 2f : 1f), at, ForceMode.Impulse);
+        }
+    }
+}
