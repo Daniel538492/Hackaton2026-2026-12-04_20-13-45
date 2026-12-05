@@ -139,27 +139,22 @@ namespace SantaHeist
             overlayCam.nearClipPlane = 0.01f;
             overlayCam.farClipPlane = 3.0f;
             overlayCam.clearFlags = CameraClearFlags.Depth;
-            overlayCam.allowHDR = true;
-
-            var overlayData = overlayCam.GetUniversalAdditionalCameraData();
-            overlayData.renderType = CameraRenderType.Overlay;
-            overlayData.renderPostProcessing = false;
+            overlayCam.allowHDR = mainCam.allowHDR;
 
             var mainData = mainCam.GetUniversalAdditionalCameraData();
+            var overlayData = overlayCam.GetUniversalAdditionalCameraData();
+            overlayData.renderType = CameraRenderType.Overlay;
+            // W URP Camera Stack post-processing sterowany jest przez ostatnią kamerę w stosie —
+            // dopasowanie flagi do mainCam zapobiega zmianie oświetlenia/tonemappingu przy wyciąganiu listu.
+            overlayData.renderPostProcessing = mainData.renderPostProcessing;
+            overlayData.antialiasing = mainData.antialiasing;
+
             if (!mainData.cameraStack.Contains(overlayCam))
                 mainData.cameraStack.Add(overlayCam);
 
-            // Lokalne, dyskretne światło WYŁĄCZNIE dla warstwy ViewModel (czytelność w ciemnych pokojach)
-            var lightGo = new GameObject("ViewModelLight");
-            lightGo.transform.SetParent(fps.cameraPivot, false);
-            lightGo.transform.localPosition = new Vector3(0.12f, 0.16f, 0.05f);
-            vmLight = lightGo.AddComponent<Light>();
-            vmLight.type = LightType.Point;
-            vmLight.color = new Color(1.0f, 0.92f, 0.78f);
-            vmLight.intensity = 1.65f;
-            vmLight.range = 1.8f;
-            vmLight.shadows = LightShadows.None;
-            vmLight.cullingMask = 1 << viewModelLayer;
+            // Uwaga: URP Forward+ ignoruje Light.cullingMask dla świateł punktowych, więc lokalny PointLight
+            // rozjaśniałby ściany domu. Ręce i kartka korzystają z własnej emisji materiałów, bez zmiany oświetlenia mapy.
+            vmLight = null;
         }
 
         // =====================================================================
@@ -174,14 +169,14 @@ namespace SantaHeist
             swayPivot = new GameObject("SwayPivot").transform;
             swayPivot.SetParent(vmRoot, false);
 
-            // Materiały URP/Lit z delikatną emisją (czytelne w ciemnych pokojach, bez świecenia na otoczenie)
-            var mCoat = MakeMat(new Color(0.76f, 0.11f, 0.11f), 0.18f, 0f, new Color(0.22f, 0.03f, 0.03f));
-            var mFur = MakeMat(new Color(0.93f, 0.91f, 0.87f), 0.08f, 0f, new Color(0.24f, 0.23f, 0.21f));
-            var mMitten = MakeMat(new Color(0.32f, 0.13f, 0.08f), 0.25f, 0f, new Color(0.11f, 0.05f, 0.03f));
+            // Materiały URP/Lit z własną emisją (czytelne w ciemnych pokojach bez oświetlania ścian domu)
+            var mCoat = MakeMat(new Color(0.76f, 0.11f, 0.11f), 0.18f, 0f, new Color(0.32f, 0.05f, 0.05f));
+            var mFur = MakeMat(new Color(0.93f, 0.91f, 0.87f), 0.08f, 0f, new Color(0.36f, 0.34f, 0.31f));
+            var mMitten = MakeMat(new Color(0.32f, 0.13f, 0.08f), 0.25f, 0f, new Color(0.17f, 0.08f, 0.05f));
 
             // Kartka papieru: lekko pożółkły papier z _EmissionMap = paperTex (tekstura pergaminu i ramka są ostre nawet w pełnej ciemności!)
             var paperTex = CreateParchmentTexture();
-            var mPaper = MakeMat(Color.white, 0.12f, 0f, new Color(0.46f, 0.42f, 0.34f));
+            var mPaper = MakeMat(Color.white, 0.12f, 0f, new Color(0.62f, 0.57f, 0.46f));
             mPaper.SetTexture("_BaseMap", paperTex);
             mPaper.SetTexture("_MainTex", paperTex);
             mPaper.SetTexture("_EmissionMap", paperTex);

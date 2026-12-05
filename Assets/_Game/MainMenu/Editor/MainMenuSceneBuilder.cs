@@ -10,7 +10,7 @@ namespace SantaHeist.MainMenu.Editor
     public static class MainMenuSceneTools
     {
         const string MainMenuScenePath = "Assets/_Game/Scenes/MainMenu.unity";
-        const string GameScenePath = "Assets/_Game/Scenes/Game.unity";
+        const string GameScenePath = "Assets/_Game/Scenes/Game_BlenderHouse.unity";
 
         [MenuItem("Tools/Santa Heist/Open Main Menu Scene")]
         public static void OpenMainMenu()

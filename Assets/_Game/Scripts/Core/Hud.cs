@@ -66,7 +66,7 @@ namespace SantaHeist
                 GUI.Label(new Rect(w * 0.08f, h - barH + 18f * s, w * 0.84f, barH - 24f * s), c.Subtitle, centerMid);
 
             // Podpowiedź pominięcia
-            GUI.Label(new Rect(0, 16f * s, w - 24f * s, 36f * s), "Spacja / Enter / Esc – pomiń", small);
+            GUI.Label(new Rect(0, 16f * s, w - 24f * s, 36f * s), "Dowolny klawisz – pomiń", small);
 
             // Płynne pojawienie / wygaszenie
             if (c.FadeAlpha > 0.005f)

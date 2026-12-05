@@ -416,8 +416,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a10c4e21b8f04d9ea3125c7f0011aa06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SantaHeist.MainMenu.MainMenuController
-  gameSceneName: Game
-  gameSceneAssetPath: Assets/_Game/Scenes/Game.unity
+  gameSceneName: Game_BlenderHouse
+  gameSceneAssetPath: Assets/_Game/Scenes/Game_BlenderHouse.unity
   transitionDuration: 0.45
   playFestiveMusicOnStart: 1
 --- !u!1660057539 &9223372036854775807

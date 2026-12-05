@@ -125,7 +125,7 @@ namespace SantaHeist
                 Destroy(Cutscene);
                 Cutscene = null;
             }
-            State = GameState.Title;
+            BeginIntro();
         }
 
         void Update()
@@ -135,8 +135,7 @@ namespace SantaHeist
 
             if (State == GameState.Cutscene)
             {
-                bool skip = kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame ||
-                                           kb.spaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame);
+                bool skip = kb != null && kb.anyKey.wasPressedThisFrame && Time.timeSinceLevelLoad > 0.25f;
                 if (Cutscene == null || Cutscene.IsFinished || skip)
                     EndCutscene();
                 return;

@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/_Game/Scenes/MainMenu.unity
     guid: a10c4e21b8f04d9ea3125c7f0011aa08
   - enabled: 1
+    path: Assets/_Game/Scenes/Game_BlenderHouse.unity
+    guid: 52584d28ae16c439cbfc538fc3edbada
+  - enabled: 1
     path: Assets/_Game/Scenes/Game.unity
     guid: f1cdf2a07658a4f329a18067f08e1815
   m_configObjects:

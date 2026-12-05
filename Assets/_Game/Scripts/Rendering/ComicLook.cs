@@ -60,8 +60,9 @@ namespace SantaHeist
         void OnBeginCamera(ScriptableRenderContext context, Camera cam)
         {
             if (pass == null || (cam.cameraType != CameraType.Game && cam.cameraType != CameraType.SceneView)) return;
+            if (cam.cameraType == CameraType.Game && GameManager.I != null && GameManager.I.State == GameState.Cutscene) return;
             var data = cam.GetUniversalAdditionalCameraData();
-            if (data == null || data.scriptableRenderer == null) return;
+            if (data == null || data.scriptableRenderer == null || data.renderType == CameraRenderType.Overlay) return;
 
             material.SetColor(OutlineColorId, outlineColor);
             material.SetFloat(ThicknessId, thickness);
@@ -85,10 +86,15 @@ namespace SantaHeist
                 public Material material;
             }
 
+            class CopyPassData
+            {
+                public TextureHandle source;
+            }
+
             public ComicPass(Material material)
             {
                 this.material = material;
-                renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing;
+                renderPassEvent = RenderPassEvent.AfterRenderingTransparents;
                 requiresIntermediateTexture = true;
                 ConfigureInput(ScriptableRenderPassInput.Depth);
             }
@@ -100,9 +106,9 @@ namespace SantaHeist
 
                 var source = resources.activeColorTexture;
                 var desc = renderGraph.GetTextureDesc(source);
-                desc.name = "_ComicLookColor";
+                desc.name = "_ComicLookTemp";
                 desc.clearBuffer = false;
-                var target = renderGraph.CreateTexture(desc);
+                var temp = renderGraph.CreateTexture(desc);
 
                 using (var builder = renderGraph.AddRasterRenderPass<PassData>("Comic Look", out var data))
                 {
@@ -111,12 +117,21 @@ namespace SantaHeist
                     builder.UseTexture(source);
                     if (resources.cameraDepthTexture.IsValid()) builder.UseTexture(resources.cameraDepthTexture);
                     builder.UseAllGlobalTextures(true);
-                    builder.SetRenderAttachment(target, 0);
+                    builder.SetRenderAttachment(temp, 0);
                     builder.SetRenderFunc((PassData d, RasterGraphContext ctx) =>
                         Blitter.BlitTexture(ctx.cmd, d.source, new Vector4(1, 1, 0, 0), d.material, 0));
                 }
 
-                resources.cameraColor = target;
+                // Zapisz wynik z powrotem do oryginalnego source zamiast podmieniać resources.cameraColor,
+                // dzięki czemu Overlay Camera (np. LetterViewModel) na macOS/Metal nie traci konturu.
+                using (var builder = renderGraph.AddRasterRenderPass<CopyPassData>("Comic Look CopyBack", out var data))
+                {
+                    data.source = temp;
+                    builder.UseTexture(temp);
+                    builder.SetRenderAttachment(source, 0);
+                    builder.SetRenderFunc((CopyPassData d, RasterGraphContext ctx) =>
+                        Blitter.BlitTexture(ctx.cmd, d.source, new Vector4(1, 1, 0, 0), 0f, false));
+                }
             }
         }
     }

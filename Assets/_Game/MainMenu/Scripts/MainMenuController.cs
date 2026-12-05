@@ -15,8 +15,8 @@ namespace SantaHeist.MainMenu
     public class MainMenuController : MonoBehaviour
     {
         [Header("Scena docelowa")]
-        public string gameSceneName = "Game";
-        public string gameSceneAssetPath = "Assets/_Game/Scenes/Game.unity";
+        public string gameSceneName = "Game_BlenderHouse";
+        public string gameSceneAssetPath = "Assets/_Game/Scenes/Game_BlenderHouse.unity";
         public float transitionDuration = 0.45f;
 
         [Header("Audio")]
