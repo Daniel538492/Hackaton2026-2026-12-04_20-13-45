@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f205ec1dbf50b4f1a1282bf2d2afb12, type: 3}
+  m_Name: OpeningCutsceneAssets
+  m_EditorClassIdentifier: Assembly-CSharp::SantaHeist.OpeningCutsceneAssets
+  santaPrefab: {fileID: 1689455102317406, guid: b1ddb286098809343b05dfcfcb099e4d, type: 3}
+  bagPrefab: {fileID: 1810760824467772, guid: 3ee40b2424e49a941aaf2a98b56403ff, type: 3}
+  sockPrefab: {fileID: 1996146193338046, guid: e2782cef1ef46414b9b8b7adb47bdff7, type: 3}
+  tablePrefab: {fileID: 9114231113278488701, guid: e29f583f4c5fe2f4dab87c1e24a67fc8, type: 3}
+  chairPrefab: {fileID: 6805143241506983362, guid: 3724a47b52f8b6c4b90220d7ed66561f, type: 3}
+  stovePrefab: {fileID: 268141861769637490, guid: 8954a87c87fe87a45be5c33f1bf97932, type: 3}
+  stoveWreathPrefab: {fileID: 2266879632912544654, guid: b158b5117d83cef48bb852d5fb916e0b, type: 3}
+  stoveLightsPrefab: {fileID: 8345239980389312984, guid: a179b55f31a65124d8f31dd2727050d8, type: 3}
+  firePrefab: {fileID: 7529170101766892540, guid: 9f59e022d24f51542aaa9b0af1b6df82, type: 3}
+  bottlePrefab: {fileID: 2576719762493043888, guid: 7f62770549a474cbebd1cf01c8467fee, type: 3}
+  mugPrefab: {fileID: 3735686348964924077, guid: cd5507d04970040ce9f9fcb124186457, type: 3}
+  candlePrefab: {fileID: 6134740544627477301, guid: 626b2fb518f7a4862940ddd9fbf56c8d, type: 3}
+  rugPrefab: {fileID: 3997179874660097941, guid: 19b7a94a79d294a5aa0b79b3801aad18, type: 3}

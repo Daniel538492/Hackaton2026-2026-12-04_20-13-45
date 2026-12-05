@@ -60,6 +60,8 @@ namespace SantaHeist
         {
             cc = GetComponent<CharacterController>();
             Interaction = GetComponent<PlayerInteraction>();
+            if (GetComponent<LetterViewModel>() == null)
+                gameObject.AddComponent<LetterViewModel>();
         }
 
         public void Teleport(Transform point)
