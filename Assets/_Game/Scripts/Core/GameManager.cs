@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace SantaHeist
 {
-    public enum GameState { Title, Intro, Playing, HouseDone, GameOver, Victory }
+    public enum GameState { Cutscene, Title, Intro, Playing, HouseDone, GameOver, Victory }
 
     /// Pętla gry: wczytuje kolejne domy, liczy czas i punkty, trzyma worek i prezenty do oddania.
     public class GameManager : MonoBehaviour
@@ -40,6 +40,9 @@ namespace SantaHeist
         public int DeliveredCount { get; private set; }
         public string EndReason { get; private set; }
         public float AlarmFlash { get; private set; }
+        public OpeningCutscene Cutscene { get; private set; }
+
+        bool openingPlayed;
 
         public readonly List<Stealable> Sack = new List<Stealable>();
         public readonly List<Stealable> ToDeliver = new List<Stealable>();
@@ -73,10 +76,16 @@ namespace SantaHeist
             if (I == this) I = null;
         }
 
-        void Start() => ResetGame();
+        void Start() => ResetGame(true);
 
-        void ResetGame()
+        void ResetGame(bool playOpening = false)
         {
+            if (Cutscene != null)
+            {
+                Cutscene.Skip();
+                Destroy(Cutscene);
+                Cutscene = null;
+            }
             Time.timeScale = 1f;
             Paused = false;
             TotalScore = 0;
@@ -84,15 +93,55 @@ namespace SantaHeist
             ToDeliver.Clear();
             foreach (Transform t in sackHolder) Destroy(t.gameObject);
             LoadHouse(0);
-            State = GameState.Title;
             player.ControlEnabled = false;
             SetCursor(false);
+
+            if (playOpening && !openingPlayed)
+            {
+                openingPlayed = true;
+                BeginCutscene();
+            }
+            else
+            {
+                State = GameState.Title;
+            }
+        }
+
+        void BeginCutscene()
+        {
+            State = GameState.Cutscene;
+            Cutscene = gameObject.AddComponent<OpeningCutscene>();
+            var cam = player != null && player.cameraPivot != null
+                ? player.cameraPivot.GetComponent<Camera>()
+                : Camera.main;
+            Cutscene.Begin(cam);
+        }
+
+        void EndCutscene()
+        {
+            if (Cutscene != null)
+            {
+                Cutscene.Skip();
+                Destroy(Cutscene);
+                Cutscene = null;
+            }
+            State = GameState.Title;
         }
 
         void Update()
         {
             AlarmFlash = Mathf.Max(0f, AlarmFlash - Time.unscaledDeltaTime);
             var kb = Keyboard.current;
+
+            if (State == GameState.Cutscene)
+            {
+                bool skip = kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame ||
+                                           kb.spaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame);
+                if (Cutscene == null || Cutscene.IsFinished || skip)
+                    EndCutscene();
+                return;
+            }
+
             if (kb == null) return;
             bool confirm = kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame ||
                            kb.spaceKey.wasPressedThisFrame;

@@ -20,6 +20,9 @@ namespace SantaHeist
 
             switch (gm.State)
             {
+                case GameState.Cutscene:
+                    DrawCutscene(gm);
+                    break;
                 case GameState.Title:
                     DrawTitle();
                     break;
@@ -46,6 +49,29 @@ namespace SantaHeist
         }
 
         // ------------------------------------------------------------------ ekrany
+
+        void DrawCutscene(GameManager gm)
+        {
+            var c = gm.Cutscene;
+            if (c == null) return;
+            float w = Screen.width, h = Screen.height, s = h / 1080f;
+            float barH = h * 0.11f;
+
+            // Filmowe pasy (letterbox)
+            Fill(new Rect(0, 0, w, barH), Color.black);
+            Fill(new Rect(0, h - barH, w, barH), Color.black);
+
+            // Napisy
+            if (!string.IsNullOrEmpty(c.Subtitle))
+                GUI.Label(new Rect(w * 0.08f, h - barH + 18f * s, w * 0.84f, barH - 24f * s), c.Subtitle, centerMid);
+
+            // Podpowiedź pominięcia
+            GUI.Label(new Rect(0, 16f * s, w - 24f * s, 36f * s), "Spacja / Enter / Esc – pomiń", small);
+
+            // Płynne pojawienie / wygaszenie
+            if (c.FadeAlpha > 0.005f)
+                Fill(new Rect(0, 0, w, h), new Color(0f, 0f, 0f, c.FadeAlpha));
+        }
 
         void DrawTitle()
         {
