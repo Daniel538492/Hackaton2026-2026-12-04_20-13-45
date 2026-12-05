@@ -1,284 +1,657 @@
-using System.Text;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace SantaHeist
 {
-    /// Prototypowy HUD na OnGUI (bez assetów). Do podmiany na prawdziwe UI później.
+    /// <summary>
+    /// Nowoczesny HUD rozgrywki oparty o UI Toolkit (UXML + CSS/USS),
+    /// automatycznie ładowany z Resources/HUD w każdej scenie gry.
+    /// </summary>
     public class Hud : MonoBehaviour
     {
-        GUIStyle title, big, mid, text, small, centerMid, centerText, prompt;
-        float builtForHeight;
+        const string MainMenuSceneName = "MainMenu";
+        const string MainMenuScenePath = "Assets/_Game/Scenes/MainMenu.unity";
 
-        static readonly Color Panel = new Color(0f, 0f, 0f, 0.72f);
-        static readonly Color Gold = new Color(1f, 0.84f, 0.3f);
+        GameObject uiHost;
+        UIDocument uiDocument;
 
-        void OnGUI()
+        // Warstwy i modale
+        VisualElement layerCutscene;
+        VisualElement layerPlaying;
+        VisualElement modalIntro;
+        VisualElement modalPause;
+        VisualElement modalHouseDone;
+        VisualElement modalEnd;
+        VisualElement modalEndCard;
+
+        // Cutscene
+        Label cutsceneSubtitle;
+        VisualElement cutsceneFade;
+
+        // Playing: kryjówka, alarm, pościg
+        VisualElement closetSlit;
+        VisualElement closetDark;
+        VisualElement hunterAlert;
+        Label hunterAlertText;
+        VisualElement alarmFlash;
+        VisualElement chaseFrame;
+
+        // Playing: lewy górny cel / list
+        Label objKey;
+        Label objTitle;
+        Label objCounter;
+        VisualElement objProgressFill;
+        VisualElement deliveryBanner;
+        Label deliveryText;
+
+        // Playing: środek góra (czas + kamera)
+        VisualElement timerPill;
+        Label timerHouseTag;
+        Label timerValue;
+        VisualElement cameraDetect;
+        VisualElement cameraDetectFill;
+
+        // Playing: toasty, celownik, interakcja, kondycja, status
+        VisualElement toastWrap;
+        VisualElement toastPill;
+        Label toastText;
+        VisualElement crosshair;
+        VisualElement promptWrap;
+        Label promptKey;
+        Label promptText;
+        VisualElement staminaWrap;
+        Label staminaLabel;
+        VisualElement staminaFill;
+        Label chipFloor;
+        VisualElement chipPostureWrap;
+        Label chipPosture;
+        VisualElement chipNoiseWrap;
+
+        // Modal: Intro
+        Label introEyebrow;
+        Label introDiff;
+        Label introHouseName;
+        VisualElement introListBox;
+        Label introTimeLimit;
+        VisualElement introDeliveryWarn;
+        Label introDeliveryWarnText;
+        Button btnIntroStart;
+        Label btnIntroLabel;
+
+        // Modal: Pauza
+        Button btnPauseResume;
+        Button btnPauseRestart;
+        Button btnPauseMenu;
+
+        // Modal: HouseDone
+        VisualElement houseDoneRows;
+        Label houseDoneScore;
+        Label houseDoneTotal;
+        Button btnHouseDoneNext;
+        Label btnHouseDoneLabel;
+
+        // Modal: GameOver / Victory
+        Label endTitle;
+        Label endReason;
+        Label endScore;
+        Button btnEndRestart;
+        Label btnEndRestartLabel;
+        Button btnEndMenu;
+
+        // Cache, żeby nie przebudowywać list co klatkę
+        int builtIntroHouseIndex = -1;
+        int builtHouseDoneHouseIndex = -1;
+        int builtHouseDoneScore = -1;
+        bool builtEndVictory;
+        GameState lastModalState = (GameState)(-1);
+        bool ready;
+
+        void OnEnable()
         {
-            var gm = GameManager.I;
-            if (gm == null || gm.player == null) return;
-            BuildStyles();
-
-            switch (gm.State)
-            {
-                case GameState.Cutscene:
-                    DrawCutscene(gm);
-                    break;
-                case GameState.Title:
-                    DrawTitle();
-                    break;
-                case GameState.Intro:
-                    DrawIntro(gm);
-                    break;
-                case GameState.Playing:
-                    DrawPlaying(gm);
-                    if (gm.Paused) DrawCenterPanel("PAUZA", "Esc – wróć do gry\nR – zacznij od nowa", 0.4f);
-                    break;
-                case GameState.HouseDone:
-                    DrawHouseDone(gm);
-                    break;
-                case GameState.GameOver:
-                    DrawCenterPanel("<color=#ff5050>PRZEGRANA</color>",
-                        $"{gm.EndReason}\n\nWynik: <b>{gm.TotalScore}</b> pkt\n\nR lub Enter – od nowa", 0.5f);
-                    break;
-                case GameState.Victory:
-                    DrawCenterPanel("<color=#ffd54a>ŚWIĘTA URATOWANE… PRAWIE</color>",
-                        $"Wszystkie {gm.HouseCount} domy obrobione!\n\nWynik końcowy: <b>{gm.TotalScore}</b> pkt\n\nR lub Enter – jeszcze raz",
-                        0.5f);
-                    break;
-            }
+            InitUI();
         }
 
-        // ------------------------------------------------------------------ ekrany
+        void OnDestroy()
+        {
+            UnbindButtons();
+            if (uiHost) Destroy(uiHost);
+        }
 
-        void DrawCutscene(GameManager gm)
+        void InitUI()
+        {
+            if (ready) return;
+
+            var panelSettings = Resources.Load<PanelSettings>("HUD/GameHudPanelSettings");
+            var uxml = Resources.Load<VisualTreeAsset>("HUD/GameHud");
+            if (!panelSettings || !uxml)
+            {
+                Debug.LogError("[Hud] Brakuje assetów UI Toolkit w Assets/_Game/Resources/HUD/ (GameHudPanelSettings, GameHud).");
+                return;
+            }
+
+            panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panelSettings.referenceResolution = new Vector2Int(1920, 1080);
+            panelSettings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            panelSettings.match = 0.5f;
+
+            uiHost = new GameObject("GameHudUI");
+            uiHost.transform.SetParent(transform, false);
+            uiDocument = uiHost.AddComponent<UIDocument>();
+            uiDocument.panelSettings = panelSettings;
+            uiDocument.visualTreeAsset = uxml;
+
+            var root = uiDocument.rootVisualElement;
+            if (root == null) return;
+
+            // Warstwy
+            layerCutscene = root.Q<VisualElement>("layer-cutscene");
+            layerPlaying = root.Q<VisualElement>("layer-playing");
+            modalIntro = root.Q<VisualElement>("modal-intro");
+            modalPause = root.Q<VisualElement>("modal-pause");
+            modalHouseDone = root.Q<VisualElement>("modal-housedone");
+            modalEnd = root.Q<VisualElement>("modal-end");
+            modalEndCard = root.Q<VisualElement>("modal-end-card");
+
+            // Cutscene
+            cutsceneSubtitle = root.Q<Label>("cutscene-subtitle");
+            cutsceneFade = root.Q<VisualElement>("cutscene-fade");
+
+            // Playing overlays
+            closetSlit = root.Q<VisualElement>("closet-slit");
+            closetDark = root.Q<VisualElement>("closet-dark");
+            hunterAlert = root.Q<VisualElement>("hunter-alert");
+            hunterAlertText = root.Q<Label>("hunter-alert-text");
+            alarmFlash = root.Q<VisualElement>("alarm-flash");
+            chaseFrame = root.Q<VisualElement>("chase-frame");
+
+            // Objective / Letter
+            objKey = root.Q<Label>("obj-key");
+            objTitle = root.Q<Label>("obj-title");
+            objCounter = root.Q<Label>("obj-counter");
+            objProgressFill = root.Q<VisualElement>("obj-progress-fill");
+            deliveryBanner = root.Q<VisualElement>("delivery-banner");
+            deliveryText = root.Q<Label>("delivery-text");
+
+            // Timer & Camera
+            timerPill = root.Q<VisualElement>("timer-pill");
+            timerHouseTag = root.Q<Label>("timer-house-tag");
+            timerValue = root.Q<Label>("timer-value");
+            cameraDetect = root.Q<VisualElement>("camera-detect");
+            cameraDetectFill = root.Q<VisualElement>("camera-detect-fill");
+
+            // Toast, Crosshair, Prompt, Stamina, Status
+            toastWrap = root.Q<VisualElement>("toast-wrap");
+            toastPill = root.Q<VisualElement>("toast-pill");
+            toastText = root.Q<Label>("toast-text");
+            crosshair = root.Q<VisualElement>("crosshair");
+            promptWrap = root.Q<VisualElement>("prompt-wrap");
+            promptKey = root.Q<Label>("prompt-key");
+            promptText = root.Q<Label>("prompt-text");
+            staminaWrap = root.Q<VisualElement>("stamina-wrap");
+            staminaLabel = root.Q<Label>("stamina-label");
+            staminaFill = root.Q<VisualElement>("stamina-fill");
+            chipFloor = root.Q<Label>("chip-floor");
+            chipPostureWrap = root.Q<VisualElement>("chip-posture-wrap");
+            chipPosture = root.Q<Label>("chip-posture");
+            chipNoiseWrap = root.Q<VisualElement>("chip-noise-wrap");
+
+            // Intro
+            introEyebrow = root.Q<Label>("intro-eyebrow");
+            introDiff = root.Q<Label>("intro-diff");
+            introHouseName = root.Q<Label>("intro-house-name");
+            introListBox = root.Q<VisualElement>("intro-list-box");
+            introTimeLimit = root.Q<Label>("intro-time-limit");
+            introDeliveryWarn = root.Q<VisualElement>("intro-delivery-warn");
+            introDeliveryWarnText = root.Q<Label>("intro-delivery-warn-text");
+            btnIntroStart = root.Q<Button>("btn-intro-start");
+            btnIntroLabel = root.Q<Label>("btn-intro-label");
+
+            // Pause
+            btnPauseResume = root.Q<Button>("btn-pause-resume");
+            btnPauseRestart = root.Q<Button>("btn-pause-restart");
+            btnPauseMenu = root.Q<Button>("btn-pause-menu");
+
+            // HouseDone
+            houseDoneRows = root.Q<VisualElement>("housedone-rows");
+            houseDoneScore = root.Q<Label>("housedone-score");
+            houseDoneTotal = root.Q<Label>("housedone-total");
+            btnHouseDoneNext = root.Q<Button>("btn-housedone-next");
+            btnHouseDoneLabel = root.Q<Label>("btn-housedone-label");
+
+            // End
+            endTitle = root.Q<Label>("end-title");
+            endReason = root.Q<Label>("end-reason");
+            endScore = root.Q<Label>("end-score");
+            btnEndRestart = root.Q<Button>("btn-end-restart");
+            btnEndRestartLabel = root.Q<Label>("btn-end-restart-label");
+            btnEndMenu = root.Q<Button>("btn-end-menu");
+
+            BindButtons();
+            ready = true;
+        }
+
+        void BindButtons()
+        {
+            if (btnIntroStart != null) btnIntroStart.clicked += OnIntroStartClicked;
+            if (btnPauseResume != null) btnPauseResume.clicked += OnPauseResumeClicked;
+            if (btnPauseRestart != null) btnPauseRestart.clicked += OnRestartClicked;
+            if (btnPauseMenu != null) btnPauseMenu.clicked += OnBackToMenuClicked;
+            if (btnHouseDoneNext != null) btnHouseDoneNext.clicked += OnHouseDoneNextClicked;
+            if (btnEndRestart != null) btnEndRestart.clicked += OnRestartClicked;
+            if (btnEndMenu != null) btnEndMenu.clicked += OnBackToMenuClicked;
+        }
+
+        void UnbindButtons()
+        {
+            if (btnIntroStart != null) btnIntroStart.clicked -= OnIntroStartClicked;
+            if (btnPauseResume != null) btnPauseResume.clicked -= OnPauseResumeClicked;
+            if (btnPauseRestart != null) btnPauseRestart.clicked -= OnRestartClicked;
+            if (btnPauseMenu != null) btnPauseMenu.clicked -= OnBackToMenuClicked;
+            if (btnHouseDoneNext != null) btnHouseDoneNext.clicked -= OnHouseDoneNextClicked;
+            if (btnEndRestart != null) btnEndRestart.clicked -= OnRestartClicked;
+            if (btnEndMenu != null) btnEndMenu.clicked -= OnBackToMenuClicked;
+        }
+
+        void LateUpdate()
+        {
+            if (!ready) InitUI();
+            if (!ready) return;
+
+            var gm = GameManager.I;
+            if (gm == null || gm.player == null) return;
+
+            bool isCutscene = gm.State == GameState.Cutscene;
+            bool isIntro = gm.State == GameState.Intro || gm.State == GameState.Title;
+            bool isPlaying = gm.State == GameState.Playing;
+            bool isHouseDone = gm.State == GameState.HouseDone;
+            bool isEnd = gm.State == GameState.GameOver || gm.State == GameState.Victory;
+
+            SetVisible(layerCutscene, isCutscene);
+            SetVisible(layerPlaying, isPlaying);
+            SetVisible(modalIntro, isIntro);
+            SetVisible(modalPause, isPlaying && gm.Paused);
+            SetVisible(modalHouseDone, isHouseDone);
+            SetVisible(modalEnd, isEnd);
+
+            if (isCutscene) UpdateCutscene(gm);
+            else if (isIntro) UpdateIntro(gm);
+            else if (isPlaying) UpdatePlaying(gm);
+            else if (isHouseDone) UpdateHouseDone(gm);
+            else if (isEnd) UpdateEnd(gm);
+
+            lastModalState = gm.State;
+        }
+
+        // =====================================================================
+        // CUTSCENE
+        // =====================================================================
+
+        void UpdateCutscene(GameManager gm)
         {
             var c = gm.Cutscene;
             if (c == null) return;
-            float w = Screen.width, h = Screen.height, s = h / 1080f;
-            float barH = h * 0.11f;
-
-            // Filmowe pasy (letterbox)
-            Fill(new Rect(0, 0, w, barH), Color.black);
-            Fill(new Rect(0, h - barH, w, barH), Color.black);
-
-            // Napisy
-            if (!string.IsNullOrEmpty(c.Subtitle))
-                GUI.Label(new Rect(w * 0.08f, h - barH + 18f * s, w * 0.84f, barH - 24f * s), c.Subtitle, centerMid);
-
-            // Podpowiedź pominięcia
-            GUI.Label(new Rect(0, 16f * s, w - 24f * s, 36f * s), "Dowolny klawisz – pomiń", small);
-
-            // Płynne pojawienie / wygaszenie
-            if (c.FadeAlpha > 0.005f)
-                Fill(new Rect(0, 0, w, h), new Color(0f, 0f, 0f, c.FadeAlpha));
+            if (cutsceneSubtitle != null) cutsceneSubtitle.text = c.Subtitle ?? "";
+            if (cutsceneFade != null)
+            {
+                bool showFade = c.FadeAlpha > 0.005f;
+                SetVisible(cutsceneFade, showFade);
+                if (showFade) cutsceneFade.style.opacity = Mathf.Clamp01(c.FadeAlpha);
+            }
         }
 
-        void DrawTitle()
-        {
-            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0f, 0f, 0.05f, 0.6f));
-            float w = Screen.width, h = Screen.height;
-            GUI.Label(new Rect(0, h * 0.18f, w, h * 0.12f), "<color=#ff5050>MIKOŁAJ</color>-ZŁODZIEJ", title);
-            GUI.Label(new Rect(w * 0.2f, h * 0.34f, w * 0.6f, h * 0.4f),
-                "Wejdź kominem, ukradnij wszystko z listy i ucieknij, zanim skończy się czas.\n" +
-                "W kolejnym domu najpierw zostaw pod choinką to, co ukradłeś poprzednio.\n\n" +
-                "Domownicy śpią – nie budź ich. Hałas (bieg, skrzypiące deski, wazony, zabawki)\n" +
-                "i alarmy (kamery, lasery) ich budzą. Jeśli cię zobaczą – uciekaj albo się schowaj.\n\n" +
-                "<b>WASD</b> ruch   <b>Mysz</b> rozglądanie   <b>Shift</b> bieg (głośno)\n" +
-                "<b>C / Ctrl</b> kucanie (cicho, pod laserami)   <b>E</b> akcja   <b>Esc</b> pauza",
-                centerText);
-            GUI.Label(new Rect(0, h * 0.78f, w, h * 0.06f), "<color=#ffd54a>Enter – zacznij</color>", centerMid);
-        }
+        // =====================================================================
+        // INTRO BRIEFING
+        // =====================================================================
 
-        void DrawIntro(GameManager gm)
+        void UpdateIntro(GameManager gm)
         {
             var house = gm.House;
-            var sb = new StringBuilder();
-            sb.AppendLine($"<b>{house.houseName}</b>   ({Difficulty(house.difficulty)})\n");
-            sb.AppendLine("Do ukradzenia:");
-            foreach (var id in house.shoppingList) sb.AppendLine($"   • {ItemCatalog.NameOf(id)}");
-            sb.AppendLine($"\nCzas: <b>{FormatTime(house.timeLimit)}</b>");
-            if (!gm.Delivered)
-                sb.AppendLine($"\n<color=#ffd54a>Najpierw zostaw pod choinką prezenty z poprzedniego domu ({gm.ToDeliver.Count}).\nDopiero wtedy komin cię wypuści.</color>");
-            sb.Append($"\n<color=#aaaaaa>Start za {Mathf.CeilToInt(gm.IntroLeft)}…  (Enter – od razu)</color>");
-            DrawCenterPanel($"DOM {gm.HouseIndex + 1} / {gm.HouseCount}", sb.ToString(), 0.6f);
+            if (house == null) return;
+
+            if (builtIntroHouseIndex != gm.HouseIndex || lastModalState != gm.State)
+            {
+                builtIntroHouseIndex = gm.HouseIndex;
+                introEyebrow.text = $"DOM {gm.HouseIndex + 1} / {gm.HouseCount}";
+                introHouseName.text = house.houseName.ToUpperInvariant();
+                introTimeLimit.text = FormatTime(house.timeLimit);
+
+                introDiff.text = Difficulty(house.difficulty);
+                introDiff.EnableInClassList("diff-badge--easy", house.difficulty <= 0);
+                introDiff.EnableInClassList("diff-badge--mid", house.difficulty == 1);
+                introDiff.EnableInClassList("diff-badge--hard", house.difficulty >= 2);
+
+                introListBox.Clear();
+                for (int i = 0; i < house.shoppingList.Count; i++)
+                {
+                    var row = new VisualElement();
+                    row.AddToClassList("list-row");
+                    if (i == house.shoppingList.Count - 1) row.AddToClassList("list-row--last");
+
+                    var dot = new VisualElement();
+                    dot.AddToClassList("list-dot");
+                    var lbl = new Label(ItemCatalog.NameOf(house.shoppingList[i]));
+                    lbl.AddToClassList("list-item-text");
+
+                    row.Add(dot);
+                    row.Add(lbl);
+                    introListBox.Add(row);
+                }
+
+                bool needDeliver = !gm.Delivered;
+                SetVisible(introDeliveryWarn, needDeliver);
+                if (needDeliver)
+                {
+                    bool randomTree = house.GetComponent<RandomTree>() != null;
+                    introDeliveryWarnText.text = randomTree
+                        ? $"Najpierw znajdź choinkę w domu i zostaw pod nią prezenty z poprzedniego domu ({gm.ToDeliver.Count}). Dopiero wtedy komin cię wypuści."
+                        : $"Najpierw zostaw pod choinką prezenty z poprzedniego domu ({gm.ToDeliver.Count}). Dopiero wtedy komin cię wypuści.";
+                }
+            }
+
+            if (gm.State == GameState.Intro)
+                btnIntroLabel.text = $"START ZA {Mathf.CeilToInt(Mathf.Max(0f, gm.IntroLeft))}…  (KLIKNIJ ABY ZACZĄĆ)";
+            else
+                btnIntroLabel.text = "ZACZNIJ SKOK";
         }
 
-        void DrawHouseDone(GameManager gm)
-        {
-            var sb = new StringBuilder();
-            foreach (var line in gm.Breakdown) sb.AppendLine(line);
-            sb.AppendLine($"\nWynik domu: <b>{gm.LastHouseScore}</b>     Razem: <b>{gm.TotalScore}</b>");
-            sb.Append(gm.IsLastHouse
-                ? "\n<color=#ffd54a>Enter – podsumowanie</color>"
-                : $"\n<color=#ffd54a>Enter – następny dom ({gm.Sack.Count} prezentów do oddania)</color>");
-            DrawCenterPanel("UCIEKŁEŚ KOMINEM!", sb.ToString(), 0.55f);
-        }
+        // =====================================================================
+        // ACTIVE GAMEPLAY HUD
+        // =====================================================================
 
-        void DrawPlaying(GameManager gm)
+        void UpdatePlaying(GameManager gm)
         {
             var p = gm.player;
-            float w = Screen.width, h = Screen.height, s = h / 1080f;
 
-            // kryjówka: szpara w drzwiach tylko, gdy patrzysz w stronę pokoju
-            if (p.IsHidden)
+            // Kryjówka (szpara lub wnętrze szafy)
+            bool hidden = p.IsHidden;
+            SetVisible(closetSlit, hidden && p.Interaction.LooksOutOfHideSpot);
+            SetVisible(closetDark, hidden && !p.Interaction.LooksOutOfHideSpot);
+
+            if (hidden)
             {
-                if (p.Interaction.LooksOutOfHideSpot)
+                var hunter = Resident.HunterOf(p.Interaction.HiddenIn);
+                SetVisible(hunterAlert, hunter != null);
+                if (hunter != null)
+                    hunterAlertText.text = $"{hunter.displayName} widział, gdzie się schowałeś! Uciekaj!";
+            }
+            else
+            {
+                SetVisible(hunterAlert, false);
+            }
+
+            // Alarm i pościg
+            bool flashing = gm.AlarmFlash > 0.005f;
+            SetVisible(alarmFlash, flashing);
+            if (flashing)
+            {
+                float alpha = Mathf.Clamp01(0.85f * gm.AlarmFlash * (0.6f + 0.4f * Mathf.Sin(Time.time * 20f)));
+                alarmFlash.style.opacity = alpha;
+            }
+
+            bool chasing = Resident.AnyChasing;
+            SetVisible(chaseFrame, chasing);
+            if (chasing)
+            {
+                float borderAlpha = 0.45f + 0.35f * Mathf.Sin(Time.time * 8f);
+                var col = new Color(0.95f, 0.14f, 0.2f, borderAlpha);
+                chaseFrame.style.borderTopColor = col;
+                chaseFrame.style.borderBottomColor = col;
+                chaseFrame.style.borderLeftColor = col;
+                chaseFrame.style.borderRightColor = col;
+            }
+
+            // Lewy górny panel: podpowiedź listu + postęp kradzieży
+            if (gm.House != null)
+            {
+                var vm = LetterViewModel.I;
+                string keyName = vm != null ? vm.toggleKey.ToString().ToUpperInvariant() : "TAB";
+                bool shown = vm != null && vm.IsShown;
+                int total = gm.House.shoppingList.Count;
+                int stolen = total - gm.ListRemaining;
+                bool done = total > 0 && gm.ListRemaining == 0;
+
+                objKey.text = keyName;
+                objTitle.text = shown ? "Schowaj list" : "Lista prezentów";
+                objTitle.EnableInClassList("objective-title--open", shown);
+
+                objCounter.text = done ? "KOMPLET!" : $"{stolen} / {total}";
+                objCounter.EnableInClassList("objective-counter--done", done);
+
+                float pct = total > 0 ? Mathf.Clamp01(stolen / (float)total) * 100f : 100f;
+                objProgressFill.style.width = Length.Percent(pct);
+                objProgressFill.EnableInClassList("objective-progress-fill--done", done);
+
+                bool needDeliver = !gm.Delivered;
+                SetVisible(deliveryBanner, needDeliver);
+                if (needDeliver)
                 {
-                    float slitH = 90f * s;
-                    Fill(new Rect(0, 0, w, h / 2f - slitH / 2f), new Color(0, 0, 0, 0.96f));
-                    Fill(new Rect(0, h / 2f + slitH / 2f, w, h / 2f), new Color(0, 0, 0, 0.96f));
+                    bool randomTree = gm.House.GetComponent<RandomTree>() != null;
+                    deliveryText.text = randomTree
+                        ? $"Oddaj prezenty pod choinką ({gm.ToDeliver.Count}) – szukaj w domu!"
+                        : $"Oddaj prezenty pod choinką ({gm.ToDeliver.Count})";
+                }
+            }
+
+            // Czas i numer domu
+            timerHouseTag.text = $"DOM {gm.HouseIndex + 1} / {gm.HouseCount}";
+            timerValue.text = FormatTime(gm.TimeLeft);
+            bool urgent = gm.TimeLeft < 20f;
+            timerPill.EnableInClassList("timer-pill--urgent", urgent);
+            timerValue.EnableInClassList("timer-value--urgent", urgent);
+
+            // Wykrycie przez kamerę
+            float det = SecurityCamera.MaxDetection;
+            bool detected = det > 0.01f;
+            SetVisible(cameraDetect, detected);
+            if (detected)
+                cameraDetectFill.style.width = Length.Percent(Mathf.Clamp01(det) * 100f);
+
+            // Komunikat (toast)
+            string msg = gm.Message;
+            bool hasMsg = !string.IsNullOrEmpty(msg);
+            SetVisible(toastWrap, hasMsg);
+            if (hasMsg)
+            {
+                toastText.text = msg;
+                toastPill.EnableInClassList("toast-pill--alarm", msg.Contains("ALARM"));
+            }
+
+            // Celownik i podpowiedź interakcji
+            string prompt = p.Interaction.Prompt;
+            bool hasPrompt = !string.IsNullOrEmpty(prompt);
+            SetVisible(crosshair, !hidden);
+            crosshair.EnableInClassList("crosshair--active", hasPrompt);
+
+            SetVisible(promptWrap, hasPrompt);
+            if (hasPrompt)
+            {
+                if (prompt.StartsWith("E – "))
+                {
+                    SetVisible(promptKey, true);
+                    promptKey.text = "E";
+                    promptText.text = prompt.Substring(4);
                 }
                 else
                 {
-                    Fill(new Rect(0, 0, w, h), new Color(0.03f, 0.02f, 0.01f, 1f));
-                    GUI.Label(new Rect(0, h * 0.45f, w, 40 * s), "<color=#777777>(wnętrze szafy – obróć się do drzwi)</color>", centerText);
+                    SetVisible(promptKey, false);
+                    promptText.text = prompt;
                 }
-                var hunter = Resident.HunterOf(p.Interaction.HiddenIn);
-                if (hunter != null)
-                    GUI.Label(new Rect(0, h * 0.32f, w, 50 * s),
-                        $"<color=#ff4040><b>{hunter.displayName} widział, gdzie się schowałeś! Uciekaj!</b></color>", centerMid);
             }
 
-            // alarm i pościg
-            if (gm.AlarmFlash > 0f)
-                Fill(new Rect(0, 0, w, h), new Color(1f, 0f, 0f, 0.3f * gm.AlarmFlash * (0.6f + 0.4f * Mathf.Sin(Time.time * 20f))));
-            if (Resident.AnyChasing)
+            // Kondycja
+            bool showStamina = p.Stamina < 0.999f;
+            SetVisible(staminaWrap, showStamina);
+            if (showStamina)
             {
-                float a = 0.35f + 0.2f * Mathf.Sin(Time.time * 8f);
-                float b = 50f * s;
-                var c = new Color(1f, 0f, 0f, a);
-                Fill(new Rect(0, 0, w, b), c);
-                Fill(new Rect(0, h - b, w, b), c);
-                Fill(new Rect(0, 0, b, h), c);
-                Fill(new Rect(w - b, 0, b, h), c);
-                GUI.Label(new Rect(0, h * 0.12f, w, 60 * s), "<color=#ff4040><b>UCIEKAJ!</b></color>", centerMid);
+                staminaFill.style.width = Length.Percent(Mathf.Clamp01(p.Stamina) * 100f);
+                staminaLabel.text = p.Exhausted ? "ZADYSZKA — ODPOCZNIJ" : "KONDYCJA";
+                staminaLabel.EnableInClassList("stamina-label--exhausted", p.Exhausted);
+                staminaFill.EnableInClassList("stamina-fill--exhausted", p.Exhausted);
             }
 
-            // dyskretna podpowiedź zamiast starej listy w rogu (lista jest teraz fizycznym Listem do Mikołaja)
-            var vm = LetterViewModel.I;
-            string keyName = vm != null ? vm.toggleKey.ToString() : "Tab";
-            string hint = vm != null && vm.IsShown
-                ? $"<color=#ffd54a>[{keyName}] Schowaj list</color>"
-                : $"<b>[{keyName}]</b> Lista  ({gm.House.shoppingList.Count - gm.ListRemaining}/{gm.House.shoppingList.Count})";
-            if (!gm.Delivered)
+            // Dolny pasek statusu (piętro, postawa, hałas)
+            chipFloor.text = p.transform.position.y > 2.5f ? "PIĘTRO" : "PARTER";
+
+            chipPostureWrap.RemoveFromClassList("status-chip--hidden");
+            chipPostureWrap.RemoveFromClassList("status-chip--crouch");
+            chipPostureWrap.RemoveFromClassList("status-chip--sprint");
+
+            if (hidden)
             {
-                bool randomTree = gm.House != null && gm.House.GetComponent<RandomTree>() != null;
-                hint += randomTree
-                    ? $"\n<color=#ffd54a>Prezenty pod choinkę ({gm.ToDeliver.Count}) – szukaj w domu!</color>"
-                    : $"\n<color=#ffd54a>Prezenty pod choinkę: {gm.ToDeliver.Count}</color>";
+                SetVisible(chipPostureWrap, true);
+                chipPostureWrap.AddToClassList("status-chip--hidden");
+                chipPosture.text = "SCHOWANY";
             }
-            var hintRect = new Rect(20 * s, 20 * s, (!gm.Delivered ? 420f : 270f) * s, (!gm.Delivered ? 82f : 48f) * s);
-            Fill(hintRect, Panel);
-            GUI.Label(Inset(hintRect, 10 * s), hint, text);
-
-            // czas
-            string timeCol = gm.TimeLeft < 20f ? "#ff5050" : "#ffffff";
-            GUI.Label(new Rect(0, 14 * s, w, 70 * s), $"<color={timeCol}>{FormatTime(gm.TimeLeft)}</color>", centerMid);
-
-            // wykrycie przez kamerę
-            float det = SecurityCamera.MaxDetection;
-            if (det > 0.01f)
+            else if (p.IsCrouching)
             {
-                var bar = new Rect(w / 2f - 160 * s, 86 * s, 320 * s, 18 * s);
-                Fill(bar, Panel);
-                Fill(new Rect(bar.x, bar.y, bar.width * det, bar.height), new Color(1f, 0.2f, 0.1f, 0.9f));
-                GUI.Label(new Rect(0, 104 * s, w, 30 * s), "<color=#ff8060>KAMERA CIĘ WIDZI</color>", centerText);
+                SetVisible(chipPostureWrap, true);
+                chipPostureWrap.AddToClassList("status-chip--crouch");
+                chipPosture.text = "KUCASZ · CICHO";
             }
-
-            // celownik i podpowiedź
-            if (!p.IsHidden) Fill(new Rect(w / 2f - 3 * s, h / 2f - 3 * s, 6 * s, 6 * s), new Color(1, 1, 1, 0.8f));
-            if (!string.IsNullOrEmpty(p.Interaction.Prompt))
-                GUI.Label(new Rect(0, h * 0.56f, w, 50 * s), p.Interaction.Prompt, prompt);
-
-            // komunikat
-            var msg = gm.Message;
-            if (msg != null) GUI.Label(new Rect(0, h * 0.25f, w, 60 * s), msg, centerMid);
-
-            // kondycja
-            if (p.Stamina < 0.999f)
+            else if (p.IsSprinting)
             {
-                var sb2 = new Rect(w / 2f - 120 * s, h - 40 * s, 240 * s, 12 * s);
-                Fill(sb2, Panel);
-                var col = p.Exhausted ? new Color(1f, 0.35f, 0.2f, 0.9f) : new Color(0.4f, 0.85f, 1f, 0.9f);
-                Fill(new Rect(sb2.x, sb2.y, sb2.width * p.Stamina, sb2.height), col);
-                GUI.Label(new Rect(0, h - 72 * s, w, 30 * s),
-                    p.Exhausted ? "<color=#ff8060>zadyszka – odpocznij</color>" : "<color=#9ad0ff>kondycja</color>", centerText);
+                SetVisible(chipPostureWrap, true);
+                chipPostureWrap.AddToClassList("status-chip--sprint");
+                chipPosture.text = "BIEG · GŁOŚNO";
+            }
+            else
+            {
+                SetVisible(chipPostureWrap, false);
             }
 
-            // status
-            var status = new StringBuilder();
-            status.Append(p.transform.position.y > 2.5f ? "Piętro" : "Parter");
-            if (p.IsHidden) status.Append("   <color=#7CFC7C>SCHOWANY</color>");
-            else if (p.IsCrouching) status.Append("   <color=#9ad0ff>kucasz (cicho)</color>");
-            else if (p.IsSprinting) status.Append("   <color=#ffb060>biegniesz (głośno!)</color>");
-            if (Time.time - NoiseSystem.LastNoiseTime < 0.6f) status.Append("   <color=#ff8060><b>HAŁAS!</b></color>");
-            GUI.Label(new Rect(20 * s, h - 60 * s, w * 0.6f, 40 * s), status.ToString(), text);
-
-            GUI.Label(new Rect(w * 0.42f, h - 46 * s, w * 0.58f - 20 * s, 30 * s),
-                "WASD ruch · Shift bieg · C kucanie · E akcja · Tab list · Esc pauza", small);
+            SetVisible(chipNoiseWrap, Time.time - NoiseSystem.LastNoiseTime < 0.6f);
         }
 
-        // ------------------------------------------------------------------ pomocnicze
+        // =====================================================================
+        // HOUSE DONE SCORECARD
+        // =====================================================================
 
-        void DrawCenterPanel(string header, string body, float heightFrac)
+        void UpdateHouseDone(GameManager gm)
         {
-            float w = Screen.width, h = Screen.height, s = h / 1080f;
-            Fill(new Rect(0, 0, w, h), new Color(0, 0, 0, 0.35f));
-            var r = new Rect(w / 2f - 450 * s, h * (0.5f - heightFrac / 2f), 900 * s, h * heightFrac);
-            Fill(r, Panel);
-            GUI.Label(new Rect(r.x, r.y + 20 * s, r.width, 70 * s), header, big);
-            GUI.Label(new Rect(r.x + 40 * s, r.y + 100 * s, r.width - 80 * s, r.height - 120 * s), body, centerText);
+            if (builtHouseDoneHouseIndex == gm.HouseIndex && builtHouseDoneScore == gm.TotalScore &&
+                lastModalState == gm.State)
+                return;
+
+            builtHouseDoneHouseIndex = gm.HouseIndex;
+            builtHouseDoneScore = gm.TotalScore;
+
+            houseDoneRows.Clear();
+            foreach (var line in gm.Breakdown)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("score-row");
+
+                int eq = line.LastIndexOf('=');
+                string left = eq >= 0 ? line.Substring(0, eq).Trim() : line;
+                string right = eq >= 0 ? line.Substring(eq + 1).Trim() : "";
+
+                var lblL = new Label(left);
+                lblL.AddToClassList("score-row-label");
+                var lblR = new Label(right);
+                lblR.AddToClassList("score-row-pts");
+                if (right.StartsWith("-")) lblR.AddToClassList("score-row-pts--neg");
+
+                row.Add(lblL);
+                row.Add(lblR);
+                houseDoneRows.Add(row);
+            }
+
+            houseDoneScore.text = $"+{gm.LastHouseScore}";
+            houseDoneTotal.text = $"{gm.TotalScore} pkt";
+            btnHouseDoneLabel.text = gm.IsLastHouse
+                ? "PODSUMOWANIE"
+                : $"NASTĘPNY DOM ({gm.Sack.Count} PREZENTÓW DO ODDANIA)";
         }
 
-        static string Difficulty(int d) => d <= 0 ? "łatwy" : d == 1 ? "średni" : "trudny";
+        // =====================================================================
+        // GAME OVER / VICTORY
+        // =====================================================================
+
+        void UpdateEnd(GameManager gm)
+        {
+            bool victory = gm.State == GameState.Victory;
+            if (lastModalState == gm.State && builtEndVictory == victory) return;
+            builtEndVictory = victory;
+
+            modalEndCard.EnableInClassList("modal-card--victory", victory);
+            modalEndCard.EnableInClassList("modal-card--danger", !victory);
+
+            endTitle.text = victory ? "ŚWIĘTA URATOWANE… PRAWIE" : "PRZEGRANA";
+            endTitle.EnableInClassList("modal-title--gold", victory);
+            endTitle.EnableInClassList("modal-title--danger", !victory);
+
+            endReason.text = victory
+                ? $"Wszystkie {gm.HouseCount} domy obrobione przed świtem!"
+                : (string.IsNullOrEmpty(gm.EndReason) ? "Zostałeś złapany!" : gm.EndReason);
+
+            endScore.text = $"{gm.TotalScore} pkt";
+            btnEndRestartLabel.text = victory ? "ZAGRAJ JESZCZE RAZ" : "ZAGRAJ OD NOWA";
+        }
+
+        // =====================================================================
+        // AKCJE PRZYCISKÓW
+        // =====================================================================
+
+        void OnIntroStartClicked()
+        {
+            var gm = GameManager.I;
+            if (gm != null) gm.ConfirmIntroNow();
+        }
+
+        void OnPauseResumeClicked()
+        {
+            var gm = GameManager.I;
+            if (gm != null) gm.ResumeGame();
+        }
+
+        void OnRestartClicked()
+        {
+            var gm = GameManager.I;
+            if (gm != null) gm.RestartGame();
+        }
+
+        void OnHouseDoneNextClicked()
+        {
+            var gm = GameManager.I;
+            if (gm != null) gm.ContinueFromHouseDone();
+        }
+
+        void OnBackToMenuClicked()
+        {
+            Time.timeScale = 1f;
+            UnityEngine.Cursor.lockState = CursorLockMode.None;
+            UnityEngine.Cursor.visible = true;
+
+            if (Application.CanStreamedLevelBeLoaded(MainMenuSceneName))
+            {
+                SceneManager.LoadScene(MainMenuSceneName, LoadSceneMode.Single);
+            }
+#if UNITY_EDITOR
+            else if (System.IO.File.Exists(MainMenuScenePath))
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                    MainMenuScenePath,
+                    new LoadSceneParameters(LoadSceneMode.Single));
+            }
+#endif
+        }
+
+        // =====================================================================
+        // POMOCNICZE
+        // =====================================================================
+
+        static void SetVisible(VisualElement el, bool visible)
+        {
+            if (el != null) el.EnableInClassList("hidden", !visible);
+        }
+
+        static string Difficulty(int d) => d <= 0 ? "ŁATWY" : d == 1 ? "ŚREDNI" : "TRUDNY";
 
         static string FormatTime(float seconds)
         {
             int t = Mathf.CeilToInt(Mathf.Max(0f, seconds));
             return $"{t / 60}:{t % 60:00}";
-        }
-
-        static Rect Inset(Rect r, float p) => new Rect(r.x + p, r.y + p, r.width - 2 * p, r.height - 2 * p);
-
-        static void Fill(Rect r, Color c)
-        {
-            var old = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = old;
-        }
-
-        void BuildStyles()
-        {
-            if (title != null && Mathf.Approximately(builtForHeight, Screen.height)) return;
-            builtForHeight = Screen.height;
-            float s = Screen.height / 1080f;
-
-            GUIStyle Make(int size, TextAnchor anchor, FontStyle fs = FontStyle.Normal)
-            {
-                var st = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = Mathf.Max(10, Mathf.RoundToInt(size * s)),
-                    alignment = anchor,
-                    richText = true,
-                    wordWrap = true,
-                    fontStyle = fs
-                };
-                st.normal.textColor = Color.white;
-                return st;
-            }
-
-            title = Make(96, TextAnchor.MiddleCenter, FontStyle.Bold);
-            big = Make(48, TextAnchor.MiddleCenter, FontStyle.Bold);
-            big.normal.textColor = Gold;
-            mid = Make(36, TextAnchor.MiddleLeft);
-            centerMid = Make(40, TextAnchor.MiddleCenter, FontStyle.Bold);
-            text = Make(26, TextAnchor.UpperLeft);
-            centerText = Make(28, TextAnchor.UpperCenter);
-            small = Make(20, TextAnchor.MiddleRight);
-            small.normal.textColor = new Color(1, 1, 1, 0.6f);
-            prompt = Make(30, TextAnchor.MiddleCenter, FontStyle.Bold);
-            prompt.normal.textColor = Gold;
         }
     }
 }

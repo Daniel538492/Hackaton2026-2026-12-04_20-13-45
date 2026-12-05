@@ -39,6 +39,23 @@ namespace SantaHeist
         [Tooltip("Po wyczerpaniu można znów biec dopiero od tego poziomu")]
         public float staminaRecoverLevel = 0.35f;
 
+        [Header("Animacja kamery (headbob)")]
+        public float bobWalkFreq = 8.5f;
+        public float bobWalkAmpY = 0.055f;
+        public float bobWalkAmpX = 0.032f;
+        public float bobWalkRoll = 0.85f;
+        public float bobSprintFreq = 12.5f;
+        public float bobSprintAmpY = 0.095f;
+        public float bobSprintAmpX = 0.055f;
+        public float bobSprintRoll = 1.65f;
+        public float bobCrouchFreq = 5.8f;
+        public float bobCrouchAmpY = 0.030f;
+        public float bobCrouchAmpX = 0.022f;
+        public float bobCrouchRoll = 0.55f;
+        public float strafeTilt = 1.1f;
+        public float idleBreathAmp = 0.008f;
+        public float bobSmooth = 10f;
+
         public bool ControlEnabled { get; set; }
         public bool IsHidden { get; private set; }
         public bool IsCrouching { get; private set; }
@@ -55,6 +72,9 @@ namespace SantaHeist
 
         CharacterController cc;
         float pitch, vy, stepTimer, regenWait;
+        float bobPhase, breathPhase;
+        Vector2 bobOffset;
+        float camRoll;
 
         void Awake()
         {
@@ -77,6 +97,9 @@ namespace SantaHeist
             currentCreaky = null;
             Stamina = 1f;
             Exhausted = false;
+            bobPhase = 0f;
+            bobOffset = Vector2.zero;
+            camRoll = 0f;
             cc.enabled = true;
             ApplyCamera();
         }
@@ -93,6 +116,8 @@ namespace SantaHeist
             IsMoving = false;
             IsSprinting = false;
             currentCreaky = null;
+            bobOffset = Vector2.zero;
+            camRoll = 0f;
             if (!hidden) cc.enabled = true;
             ApplyCamera();
         }
@@ -151,6 +176,7 @@ namespace SantaHeist
             vy += gravity * Time.deltaTime;
             move.y = vy;
             cc.Move(move * Time.deltaTime);
+            UpdateHeadBob(input.x);
             ApplyCamera();
 
             // kroki
@@ -182,10 +208,43 @@ namespace SantaHeist
             }
         }
 
+        void UpdateHeadBob(float strafeInput)
+        {
+            float dt = Time.deltaTime;
+            float horizSpeed = new Vector2(cc.velocity.x, cc.velocity.z).magnitude;
+            bool walking = IsMoving && cc.isGrounded && horizSpeed > 0.15f;
+
+            Vector2 targetOffset = Vector2.zero;
+            float targetRoll = -strafeInput * strafeTilt;
+
+            if (walking)
+            {
+                float freq = IsCrouching ? bobCrouchFreq : IsSprinting ? bobSprintFreq : bobWalkFreq;
+                float ampY = IsCrouching ? bobCrouchAmpY : IsSprinting ? bobSprintAmpY : bobWalkAmpY;
+                float ampX = IsCrouching ? bobCrouchAmpX : IsSprinting ? bobSprintAmpX : bobWalkAmpX;
+                float rollAmp = IsCrouching ? bobCrouchRoll : IsSprinting ? bobSprintRoll : bobWalkRoll;
+
+                bobPhase += dt * freq;
+                targetOffset.x = Mathf.Cos(bobPhase) * ampX;
+                targetOffset.y = Mathf.Sin(bobPhase * 2f) * ampY;
+                targetRoll += Mathf.Cos(bobPhase) * rollAmp;
+            }
+            else
+            {
+                breathPhase += dt * 1.8f;
+                targetOffset.y = Mathf.Sin(breathPhase) * idleBreathAmp;
+                targetRoll = 0f;
+            }
+
+            float k = 1f - Mathf.Exp(-bobSmooth * dt);
+            bobOffset = Vector2.Lerp(bobOffset, targetOffset, k);
+            camRoll = Mathf.Lerp(camRoll, targetRoll, k);
+        }
+
         void ApplyCamera()
         {
-            cameraPivot.localPosition = new Vector3(0f, cc.height - eyeBelowTop, 0f);
-            cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            cameraPivot.localPosition = new Vector3(bobOffset.x, cc.height - eyeBelowTop + bobOffset.y, 0f);
+            cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, camRoll);
         }
 
         void Step()

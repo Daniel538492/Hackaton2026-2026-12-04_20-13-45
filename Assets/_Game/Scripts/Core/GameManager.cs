@@ -103,7 +103,30 @@ namespace SantaHeist
             }
             else
             {
-                State = GameState.Title;
+                BeginIntro();
+            }
+        }
+
+        public void ResumeGame()
+        {
+            if (State == GameState.Playing && Paused) SetPaused(false);
+        }
+
+        public void RestartGame() => ResetGame(false);
+
+        public void ConfirmIntroNow()
+        {
+            if (State == GameState.Intro) StartPlaying();
+        }
+
+        public void ContinueFromHouseDone()
+        {
+            if (State != GameState.HouseDone) return;
+            if (IsLastHouse) State = GameState.Victory;
+            else
+            {
+                LoadHouse(HouseIndex + 1);
+                BeginIntro();
             }
         }
 

@@ -170,9 +170,9 @@ namespace SantaHeist
             swayPivot.SetParent(vmRoot, false);
 
             // Materiały URP/Lit z własną emisją (czytelne w ciemnych pokojach bez oświetlania ścian domu)
-            var mCoat = MakeMat(new Color(0.76f, 0.11f, 0.11f), 0.18f, 0f, new Color(0.32f, 0.05f, 0.05f));
-            var mFur = MakeMat(new Color(0.93f, 0.91f, 0.87f), 0.08f, 0f, new Color(0.36f, 0.34f, 0.31f));
-            var mMitten = MakeMat(new Color(0.32f, 0.13f, 0.08f), 0.25f, 0f, new Color(0.17f, 0.08f, 0.05f));
+            var mCoat = MakeMat(new Color(0.74f, 0.10f, 0.11f), 0.18f, 0f, new Color(0.30f, 0.04f, 0.05f));
+            var mFur = MakeMat(new Color(0.95f, 0.94f, 0.92f), 0.08f, 0f, new Color(0.38f, 0.37f, 0.35f));
+            var mMitten = MakeMat(new Color(0.08f, 0.08f, 0.10f), 0.38f, 0.05f, new Color(0.04f, 0.04f, 0.05f));
 
             // Kartka papieru: lekko pożółkły papier z _EmissionMap = paperTex (tekstura pergaminu i ramka są ostre nawet w pełnej ciemności!)
             var paperTex = CreateParchmentTexture();
@@ -222,12 +222,13 @@ namespace SantaHeist
             // Lekkie zaokrąglone wykończenie futerka na krawędzi mankietu
             Part(PrimitiveType.Sphere, "FurFluff", cuffPivot, new Vector3(0f, 0.018f, 0f), new Vector3(0.116f, 0.044f, 0.116f), mFur);
 
-            // 3. Masywna brązowa dłoń / zimowa rękawica (dziecko mankietu, zaczyna się wewnątrz mankietu!)
+            // 3. Czerwona zimowa rękawica Świętego Mikołaja (dziecko mankietu, zaczyna się wewnątrz białego futerka!)
             var mittenPivot = new GameObject("Mitten").transform;
             mittenPivot.SetParent(cuffPivot, false);
             mittenPivot.localPosition = new Vector3(side * -0.008f, 0.042f, 0.004f);
             mittenPivot.localRotation = Quaternion.Euler(-14f, side * 6f, side * -10f);
-            Part(PrimitiveType.Sphere, "PalmMesh", mittenPivot, new Vector3(0f, 0.014f, 0.008f), new Vector3(0.076f, 0.086f, 0.058f), mMitten);
+            Part(PrimitiveType.Cylinder, "MittenFurTrim", mittenPivot, new Vector3(0f, -0.018f, 0.004f), new Vector3(0.086f, 0.014f, 0.072f), mFur);
+            Part(PrimitiveType.Sphere, "PalmMesh", mittenPivot, new Vector3(0f, 0.014f, 0.008f), new Vector3(0.078f, 0.088f, 0.060f), mMitten);
 
             // 4a. Palce rękawicy podtrzymujące tylną stronę kartki (z tyłu za kartką)
             var fingersPivot = new GameObject("Fingers").transform;

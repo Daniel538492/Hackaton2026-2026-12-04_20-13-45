@@ -1,0 +1,329 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="GameHud.uss" />
+
+    <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+
+        <!-- ===============================================================
+             1. CUTSCENE OVERLAY
+             =============================================================== -->
+        <ui:VisualElement name="layer-cutscene" class="cutscene-layer hidden" picking-mode="Ignore">
+            <ui:VisualElement class="letterbox-top" picking-mode="Ignore">
+                <ui:VisualElement class="cutscene-skip-pill" picking-mode="Ignore">
+                    <ui:Label text="DOWOLNY KLAWISZ" class="cutscene-skip-key" picking-mode="Ignore" />
+                    <ui:Label text="Pomiń" class="cutscene-skip-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="letterbox-bottom" picking-mode="Ignore">
+                <ui:Label name="cutscene-subtitle" text="" class="cutscene-subtitle" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="cutscene-fade" class="cutscene-fade" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- ===============================================================
+             2. ACTIVE GAMEPLAY HUD
+             =============================================================== -->
+        <ui:VisualElement name="layer-playing" class="playing-layer hidden" picking-mode="Ignore">
+
+            <!-- Closet peek slit / interior -->
+            <ui:VisualElement name="closet-slit" class="closet-slit-layer hidden" picking-mode="Ignore">
+                <ui:VisualElement class="closet-blind closet-blind--top" picking-mode="Ignore" />
+                <ui:VisualElement class="closet-blind closet-blind--bottom" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="closet-dark" class="closet-dark-layer hidden" picking-mode="Ignore">
+                <ui:VisualElement class="closet-dark-card" picking-mode="Ignore">
+                    <ui:Label text="Wnętrze szafy — obróć się w stronę drzwi" class="closet-dark-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="hunter-alert" class="hunter-alert-wrap hidden" picking-mode="Ignore">
+                <ui:VisualElement class="hunter-alert-pill" picking-mode="Ignore">
+                    <ui:Label name="hunter-alert-text" text="" class="hunter-alert-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Alarm red flash & chase frame -->
+            <ui:VisualElement name="alarm-flash" class="alarm-flash hidden" picking-mode="Ignore" />
+
+            <ui:VisualElement name="chase-frame" class="chase-frame hidden" picking-mode="Ignore">
+                <ui:VisualElement class="chase-banner" picking-mode="Ignore">
+                    <ui:Label text="UCIEKAJ!" class="chase-banner-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Top-Left: Physical Letter Hint & Delivery Objective -->
+            <ui:VisualElement class="hud-top-left" picking-mode="Ignore">
+                <ui:VisualElement class="objective-card" picking-mode="Ignore">
+                    <ui:VisualElement class="objective-row" picking-mode="Ignore">
+                        <ui:VisualElement class="objective-left" picking-mode="Ignore">
+                            <ui:Label name="obj-key" text="TAB" class="keycap-mini" picking-mode="Ignore" />
+                            <ui:Label name="obj-title" text="Lista prezentów" class="objective-title" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label name="obj-counter" text="0 / 4" class="objective-counter" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="objective-progress-track" picking-mode="Ignore">
+                        <ui:VisualElement name="obj-progress-fill" class="objective-progress-fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="delivery-banner" class="delivery-banner hidden" picking-mode="Ignore">
+                    <ui:VisualElement class="delivery-dot" picking-mode="Ignore" />
+                    <ui:Label name="delivery-text" text="Prezenty pod choinkę: 0" class="delivery-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Top-Center: House & Countdown Timer + Camera Detection -->
+            <ui:VisualElement class="hud-top-center" picking-mode="Ignore">
+                <ui:VisualElement name="timer-pill" class="timer-pill" picking-mode="Ignore">
+                    <ui:Label name="timer-house-tag" text="DOM 1 / 3" class="timer-house-tag" picking-mode="Ignore" />
+                    <ui:Label name="timer-value" text="02:30" class="timer-value" picking-mode="Ignore" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="camera-detect" class="camera-detect-box hidden" picking-mode="Ignore">
+                    <ui:Label text="KAMERA CIĘ WIDZI" class="camera-detect-label" picking-mode="Ignore" />
+                    <ui:VisualElement class="camera-detect-track" picking-mode="Ignore">
+                        <ui:VisualElement name="camera-detect-fill" class="camera-detect-fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Toast / Status Message -->
+            <ui:VisualElement name="toast-wrap" class="toast-wrap hidden" picking-mode="Ignore">
+                <ui:VisualElement name="toast-pill" class="toast-pill" picking-mode="Ignore">
+                    <ui:Label name="toast-text" text="" class="toast-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Center Crosshair & Interaction Prompt -->
+            <ui:VisualElement class="center-reticle-layer" picking-mode="Ignore">
+                <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="prompt-wrap" class="prompt-wrap hidden" picking-mode="Ignore">
+                <ui:VisualElement class="prompt-pill" picking-mode="Ignore">
+                    <ui:Label name="prompt-key" text="E" class="prompt-key hidden" picking-mode="Ignore" />
+                    <ui:Label name="prompt-text" text="" class="prompt-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Bottom-Center: Stamina -->
+            <ui:VisualElement name="stamina-wrap" class="stamina-wrap hidden" picking-mode="Ignore">
+                <ui:VisualElement class="stamina-box" picking-mode="Ignore">
+                    <ui:Label name="stamina-label" text="KONDYCJA" class="stamina-label" picking-mode="Ignore" />
+                    <ui:VisualElement class="stamina-track" picking-mode="Ignore">
+                        <ui:VisualElement name="stamina-fill" class="stamina-fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Bottom Bar: Floor/Posture Chips + Controls Strip -->
+            <ui:VisualElement class="hud-bottom-bar" picking-mode="Ignore">
+                <ui:VisualElement class="status-group" picking-mode="Ignore">
+                    <ui:VisualElement class="status-chip" picking-mode="Ignore">
+                        <ui:Label name="chip-floor" text="PARTER" class="status-chip-text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="chip-posture-wrap" class="status-chip hidden" picking-mode="Ignore">
+                        <ui:Label name="chip-posture" text="" class="status-chip-text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="chip-noise-wrap" class="status-chip status-chip--noise hidden" picking-mode="Ignore">
+                        <ui:Label text="HAŁAS!" class="status-chip-text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="controls-strip" picking-mode="Ignore">
+                    <ui:VisualElement class="ctrl-item ctrl-item--first" picking-mode="Ignore">
+                        <ui:Label text="WASD" class="ctrl-key" />
+                        <ui:Label text="Ruch" class="ctrl-label" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="ctrl-item" picking-mode="Ignore">
+                        <ui:Label text="SHIFT" class="ctrl-key" />
+                        <ui:Label text="Bieg" class="ctrl-label" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="ctrl-item" picking-mode="Ignore">
+                        <ui:Label text="C" class="ctrl-key" />
+                        <ui:Label text="Kucanie" class="ctrl-label" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="ctrl-item" picking-mode="Ignore">
+                        <ui:Label text="E" class="ctrl-key" />
+                        <ui:Label text="Akcja" class="ctrl-label" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="ctrl-item" picking-mode="Ignore">
+                        <ui:Label text="TAB" class="ctrl-key" />
+                        <ui:Label text="List" class="ctrl-label" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="ctrl-item" picking-mode="Ignore">
+                        <ui:Label text="ESC" class="ctrl-key" />
+                        <ui:Label text="Pauza" class="ctrl-label" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+        </ui:VisualElement>
+
+        <!-- ===============================================================
+             3. INTRO BRIEFING MODAL
+             =============================================================== -->
+        <ui:VisualElement name="modal-intro" class="modal-backdrop hidden">
+            <ui:VisualElement class="modal-card">
+                <ui:VisualElement class="festive-ribbon">
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--red" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--gold" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--pine" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--snow" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="modal-eyebrow-row">
+                    <ui:Label name="intro-eyebrow" text="DOM 1 / 3" class="modal-eyebrow" />
+                    <ui:Label name="intro-diff" text="ŁATWY" class="diff-badge diff-badge--easy" />
+                </ui:VisualElement>
+
+                <ui:Label name="intro-house-name" text="DOM KOWALSKICH" class="modal-title modal-title--gold" />
+
+                <ui:VisualElement class="divider-row">
+                    <ui:VisualElement class="divider-line" />
+                    <ui:VisualElement class="divider-diamond" />
+                    <ui:VisualElement class="divider-line" />
+                </ui:VisualElement>
+
+                <ui:Label text="DO UKRADZENIA Z LISTY" class="section-label" />
+                <ui:VisualElement name="intro-list-box" class="list-box" />
+
+                <ui:VisualElement class="intro-meta-row">
+                    <ui:Label text="LIMIT CZASU" class="intro-meta-label" />
+                    <ui:Label name="intro-time-limit" text="2:30" class="intro-meta-value" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="intro-delivery-warn" class="intro-warning-box hidden">
+                    <ui:Label name="intro-delivery-warn-text" text="" class="intro-warning-text" />
+                </ui:VisualElement>
+
+                <ui:Button name="btn-intro-start" class="hud-btn hud-btn--primary hud-btn--last">
+                    <ui:Label name="btn-intro-label" text="START ZA 5..." class="hud-btn-label" picking-mode="Ignore" />
+                    <ui:Label text="ENTER" class="hud-btn-hint" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ===============================================================
+             4. PAUSE MODAL
+             =============================================================== -->
+        <ui:VisualElement name="modal-pause" class="modal-backdrop hidden">
+            <ui:VisualElement class="modal-card modal-card--compact">
+                <ui:VisualElement class="festive-ribbon">
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--red" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--gold" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--pine" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--snow" />
+                </ui:VisualElement>
+
+                <ui:Label text="PAUZA" class="modal-title modal-title--gold" />
+
+                <ui:VisualElement class="divider-row">
+                    <ui:VisualElement class="divider-line" />
+                    <ui:VisualElement class="divider-diamond" />
+                    <ui:VisualElement class="divider-line" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="modal-btn-stack">
+                    <ui:Button name="btn-pause-resume" class="hud-btn hud-btn--primary">
+                        <ui:Label text="WRÓĆ DO GRY" class="hud-btn-label" picking-mode="Ignore" />
+                        <ui:Label text="ESC" class="hud-btn-hint" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="btn-pause-restart" class="hud-btn hud-btn--pine">
+                        <ui:Label text="ZACZNIJ OD NOWA" class="hud-btn-label" picking-mode="Ignore" />
+                        <ui:Label text="R" class="hud-btn-hint" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="btn-pause-menu" class="hud-btn hud-btn--last">
+                        <ui:Label text="MENU GŁÓWNE" class="hud-btn-label" picking-mode="Ignore" />
+                        <ui:Label text="MENU" class="hud-btn-hint" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ===============================================================
+             5. HOUSE DONE SCORECARD MODAL
+             =============================================================== -->
+        <ui:VisualElement name="modal-housedone" class="modal-backdrop hidden">
+            <ui:VisualElement class="modal-card">
+                <ui:VisualElement class="festive-ribbon">
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--red" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--gold" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--pine" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--snow" />
+                </ui:VisualElement>
+
+                <ui:Label text="UCIEKŁEŚ KOMINEM!" class="modal-title modal-title--gold" />
+
+                <ui:VisualElement class="divider-row">
+                    <ui:VisualElement class="divider-line" />
+                    <ui:VisualElement class="divider-diamond" />
+                    <ui:VisualElement class="divider-line" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="housedone-rows" class="list-box" />
+
+                <ui:VisualElement class="totals-bar">
+                    <ui:VisualElement class="total-col">
+                        <ui:Label text="WYNIK DOMU" class="total-caption" />
+                        <ui:Label name="housedone-score" text="0" class="total-number" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="total-col">
+                        <ui:Label text="RAZEM" class="total-caption" />
+                        <ui:Label name="housedone-total" text="0" class="total-number" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:Button name="btn-housedone-next" class="hud-btn hud-btn--primary hud-btn--last">
+                    <ui:Label name="btn-housedone-label" text="NASTĘPNY DOM" class="hud-btn-label" picking-mode="Ignore" />
+                    <ui:Label text="ENTER" class="hud-btn-hint" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ===============================================================
+             6. GAME OVER / VICTORY MODAL
+             =============================================================== -->
+        <ui:VisualElement name="modal-end" class="modal-backdrop hidden">
+            <ui:VisualElement name="modal-end-card" class="modal-card modal-card--compact">
+                <ui:VisualElement class="festive-ribbon">
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--red" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--gold" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--pine" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--snow" />
+                </ui:VisualElement>
+
+                <ui:Label name="end-title" text="PRZEGRANA" class="modal-title modal-title--danger" />
+
+                <ui:VisualElement class="divider-row">
+                    <ui:VisualElement class="divider-line" />
+                    <ui:VisualElement class="divider-diamond" />
+                    <ui:VisualElement class="divider-line" />
+                </ui:VisualElement>
+
+                <ui:Label name="end-reason" text="" class="end-reason-text" />
+
+                <ui:VisualElement class="totals-bar">
+                    <ui:VisualElement class="total-col">
+                        <ui:Label text="WYNIK KOŃCOWY" class="total-caption" />
+                        <ui:Label name="end-score" text="0 pkt" class="total-number" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="modal-btn-stack">
+                    <ui:Button name="btn-end-restart" class="hud-btn hud-btn--primary">
+                        <ui:Label name="btn-end-restart-label" text="ZAGRAJ OD NOWA" class="hud-btn-label" picking-mode="Ignore" />
+                        <ui:Label text="R / ENTER" class="hud-btn-hint" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="btn-end-menu" class="hud-btn hud-btn--last">
+                        <ui:Label text="MENU GŁÓWNE" class="hud-btn-label" picking-mode="Ignore" />
+                        <ui:Label text="MENU" class="hud-btn-hint" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>
