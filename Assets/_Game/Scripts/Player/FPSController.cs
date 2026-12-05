@@ -29,11 +29,23 @@ namespace SantaHeist
         public float stepInterval = 0.5f;
         public float pushImpulse = 0.35f;
 
+        [Header("Kondycja (bieg)")]
+        [Tooltip("Ile sekund biegu na pełnym pasku")]
+        public float sprintDuration = 4f;
+        [Tooltip("Ile sekund trwa odnowienie pełnego paska")]
+        public float staminaRegenTime = 6f;
+        [Tooltip("Po ilu sekundach od biegu zaczyna się odnawiać")]
+        public float staminaRegenDelay = 0.8f;
+        [Tooltip("Po wyczerpaniu można znów biec dopiero od tego poziomu")]
+        public float staminaRecoverLevel = 0.35f;
+
         public bool ControlEnabled { get; set; }
         public bool IsHidden { get; private set; }
         public bool IsCrouching { get; private set; }
         public bool IsSprinting { get; private set; }
         public bool IsMoving { get; private set; }
+        public float Stamina { get; private set; } = 1f;
+        public bool Exhausted { get; private set; }
         public float Height => cc.height;
         public Vector3 EyePosition => cameraPivot.position;
         public Vector3 ChestPosition => transform.position + Vector3.up * (cc.height * 0.5f);
@@ -42,7 +54,7 @@ namespace SantaHeist
         [System.NonSerialized] public CreakyFloor currentCreaky;
 
         CharacterController cc;
-        float pitch, vy, stepTimer;
+        float pitch, vy, stepTimer, regenWait;
 
         void Awake()
         {
@@ -61,15 +73,20 @@ namespace SantaHeist
             cc.height = standHeight;
             cc.center = new Vector3(0f, standHeight / 2f, 0f);
             currentCreaky = null;
+            Stamina = 1f;
+            Exhausted = false;
             cc.enabled = true;
             ApplyCamera();
         }
 
-        public void SetHidden(bool hidden, Transform point)
+        /// Chowanie się / wychodzenie z kryjówki. facing = kierunek „do pokoju”.
+        public void SetHidden(bool hidden, Vector3 position, Vector3 facing)
         {
             cc.enabled = false;
-            transform.position = point.position;
-            if (!hidden) transform.rotation = Quaternion.Euler(0f, point.eulerAngles.y, 0f);
+            facing.y = 0f;
+            transform.SetPositionAndRotation(position,
+                facing.sqrMagnitude > 0.001f ? Quaternion.LookRotation(facing) : transform.rotation);
+            pitch = 0f;
             IsHidden = hidden;
             IsMoving = false;
             IsSprinting = false;
@@ -100,6 +117,8 @@ namespace SantaHeist
 
             if (IsHidden)
             {
+                IsSprinting = false;
+                UpdateStamina();
                 ApplyCamera();
                 return;
             }
@@ -121,7 +140,8 @@ namespace SantaHeist
                 (kb.wKey.isPressed ? 1 : 0) - (kb.sKey.isPressed ? 1 : 0));
             if (input.sqrMagnitude > 1f) input.Normalize();
             IsMoving = input.sqrMagnitude > 0.01f;
-            IsSprinting = IsMoving && !IsCrouching && kb.leftShiftKey.isPressed;
+            IsSprinting = IsMoving && !IsCrouching && kb.leftShiftKey.isPressed && !Exhausted && Stamina > 0f;
+            UpdateStamina();
             float speed = IsCrouching ? crouchSpeed : IsSprinting ? sprintSpeed : walkSpeed;
 
             Vector3 move = (transform.right * input.x + transform.forward * input.y) * speed;
@@ -142,6 +162,22 @@ namespace SantaHeist
                 }
             }
             else stepTimer = Mathf.Min(stepTimer, 0.1f);
+        }
+
+        void UpdateStamina()
+        {
+            if (IsSprinting)
+            {
+                Stamina = Mathf.Max(0f, Stamina - Time.deltaTime / sprintDuration);
+                regenWait = staminaRegenDelay;
+                if (Stamina <= 0f) Exhausted = true;
+            }
+            else
+            {
+                regenWait -= Time.deltaTime;
+                if (regenWait <= 0f) Stamina = Mathf.Min(1f, Stamina + Time.deltaTime / staminaRegenTime);
+                if (Exhausted && Stamina >= staminaRecoverLevel) Exhausted = false;
+            }
         }
 
         void ApplyCamera()

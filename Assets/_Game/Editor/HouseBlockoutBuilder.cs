@@ -28,6 +28,7 @@ public static class HouseBlockoutBuilder
     const string MatDir = Root + "/Art/Placeholder/Materials";
     const string PropDir = Root + "/Art/Placeholder/Props";
     const string ItemDir = Root + "/Art/Placeholder/Stealables";
+    const string DecorDir = Root + "/Art/Placeholder/Decor";
     const string PrefabDir = Root + "/Prefabs";
     const string HouseDir = Root + "/Houses";
     const string SceneDir = Root + "/Scenes";
@@ -59,13 +60,13 @@ public static class HouseBlockoutBuilder
         {
             name = "Dom Kowalskich", list = new[] { "GameConsole", "Watch", "Laptop", "TeddyBear" },
             timeMult = 1f, hearing = 1f,
-            cams = new[] { 0 }, lasers = new int[0], creaks = new[] { 0, 1 }, vases = new[] { 0, 1 }, toys = new[] { 0 },
+            cams = new[] { 1 }, lasers = new int[0], creaks = new[] { 0, 1 }, vases = new[] { 0, 1 }, toys = new[] { 0 },
         },
         new Variant
         {
             name = "Dom Nowaków", list = new[] { "Phone", "Perfume", "Tablet", "Jewelry", "Sneakers" },
             timeMult = 0.85f, hearing = 1.1f,
-            cams = new[] { 0, 1, 2 }, lasers = new[] { 0 }, creaks = new[] { 0, 1, 2 }, vases = new[] { 0, 1, 2 },
+            cams = new[] { 1, 2 }, lasers = new[] { 0 }, creaks = new[] { 0, 1, 2 }, vases = new[] { 0, 1, 2 },
             toys = new[] { 0, 1 }, kid = true,
         },
         new Variant
@@ -73,7 +74,7 @@ public static class HouseBlockoutBuilder
             name = "Dom Wiśniewskich",
             list = new[] { "Headphones", "Laptop", "GameConsole", "Jewelry", "Watch", "Perfume" },
             timeMult = 0.72f, hearing = 1.25f,
-            cams = new[] { 0, 1, 2, 3 }, lasers = new[] { 0, 1, 2 }, creaks = new[] { 0, 1, 2, 3 },
+            cams = new[] { 1, 2, 3, 4 }, lasers = new[] { 0, 1, 2 }, creaks = new[] { 0, 1, 2, 3 },
             vases = new[] { 0, 1, 2, 3 }, toys = new[] { 0, 1, 2 }, kid = true, dog = true,
         },
     };
@@ -96,10 +97,11 @@ public static class HouseBlockoutBuilder
 
     static readonly (Vector3 pos, Vector3 look)[] CamSpots =
     {
-        (new Vector3(8.7f, 2.6f, 0.4f), new Vector3(4f, 0f, 4f)),         // salon
+        (new Vector3(8.7f, 2.6f, 0.4f), new Vector3(4f, 0f, 4f)),         // salon (nieużywana: tam jest start)
         (new Vector3(19.7f, 2.6f, 0.3f), new Vector3(16f, 0f, 4f)),       // kuchnia
         (new Vector3(9.3f, U + 2.6f, 0.3f), new Vector3(10.3f, U, 8f)),   // hall piętra
         (new Vector3(12.7f, 2.6f, 13.7f), new Vector3(10.5f, 0f, 6f)),    // hall parteru
+        (new Vector3(8.7f, U + 2.6f, 7.6f), new Vector3(4.5f, U, 3f)),    // sypialnia rodziców
     };
 
     static readonly (Vector3 a, Vector3 b, bool blink)[] LaserSpots =
@@ -132,7 +134,10 @@ public static class HouseBlockoutBuilder
     // =====================================================================
     static Material mFloor, mTile, mWall, mCeiling, mRoof, mWood, mFabric, mBedding, mMetal, mAppliance,
         mDark, mBrick, mTree, mTrunk, mSnow, mGold, mKids, mRed, mBlue, mPink, mTeddy,
-        mCreaky, mLaser, mDuck, mPajama, mKidPajama, mSkin, mDog, mDogBed;
+        mCreaky, mLaser, mDuck, mPajama, mKidPajama, mSkin, mDog, mDogBed,
+        mCeramic, mPaper, mCardboard, mGlass, mCandle, mRug;
+
+    static Dictionary<string, GameObject> decor;
 
     // =====================================================================
     // MENU
@@ -147,12 +152,13 @@ public static class HouseBlockoutBuilder
                 "(tworzone są tylko brakujące).", "Przebuduj", "Anuluj"))
             return;
 
-        foreach (var d in new[] { MatDir, PropDir, ItemDir, PrefabDir, HouseDir, SceneDir }) EnsureFolder(d);
+        foreach (var d in new[] { MatDir, PropDir, ItemDir, DecorDir, PrefabDir, HouseDir, SceneDir }) EnsureFolder(d);
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         CreateMaterials();
         var props = CreateProps();
         var items = CreateStealables();
+        decor = CreateDecor();
         var player = CreatePlayerPrefab();
         var chars = CreateCharacterPrefabs();
         var camPrefab = CreateSecurityCameraPrefab();
@@ -209,6 +215,12 @@ public static class HouseBlockoutBuilder
         mSkin = Mat("M_Skin", new Color(0.95f, 0.75f, 0.62f));
         mDog = Mat("M_Dog", new Color(0.55f, 0.38f, 0.2f));
         mDogBed = Mat("M_DogBed", new Color(0.6f, 0.15f, 0.15f));
+        mCeramic = Mat("M_Ceramic", new Color(0.95f, 0.95f, 0.92f), 0.7f);
+        mPaper = Mat("M_Paper", new Color(0.92f, 0.86f, 0.7f));
+        mCardboard = Mat("M_Cardboard", new Color(0.65f, 0.5f, 0.32f));
+        mGlass = Mat("M_Glass", new Color(0.2f, 0.5f, 0.3f), 0.9f);
+        mCandle = Mat("M_Candle", new Color(0.98f, 0.94f, 0.8f), 0.3f, 0f, new Color(0.3f, 0.25f, 0.1f));
+        mRug = Mat("M_Rug", new Color(0.5f, 0.12f, 0.12f));
     }
 
     static Material Mat(string name, Color c, float smooth = 0.2f, float metal = 0f, Color? emission = null)
@@ -483,6 +495,192 @@ public static class HouseBlockoutBuilder
     }
 
     // =====================================================================
+    // DEKORACJE (bez colliderów i bez logiki) – żeby przedmioty z listy ginęły w bałaganie.
+    // Część celowo przypomina łup: pilot ≈ telefon, notes ≈ tablet, pudełko ≈ biżuteria,
+    // kapcie ≈ buty, poduszka ≈ miś.
+    // =====================================================================
+    static readonly string[] SmallDecor =
+    {
+        "Book", "BookStack", "Mug", "Plate", "Bowl", "Remote", "Notebook", "SmallBox", "Candle", "Bottle",
+        "PictureFrame", "TableLamp", "SmallPlant"
+    };
+
+    static readonly string[] FloorDecor =
+    {
+        "CardboardBox", "FloorPlant", "ToyBlocks", "Slippers", "Basket", "GiftBoxDecor", "Cushion", "BookStack"
+    };
+
+    // blaty: środek (y = wysokość blatu) i wymiary prostokąta x/z
+    static readonly (Vector3 c, Vector2 size)[] DecorSurfaces =
+    {
+        (new Vector3(4.5f, 0.5f, 0.43f), new Vector2(1.4f, 0.12f)),     // szafka RTV
+        (new Vector3(2.8f, 0.425f, 4f), new Vector2(0.5f, 0.9f)),       // ława
+        (new Vector3(8.4f, 1.8f, 7.725f), new Vector2(0.85f, 0.2f)),    // regał w salonie
+        (new Vector3(19.6f, 0.93f, 4f), new Vector2(0.45f, 2.2f)),      // blat kuchenny
+        (new Vector3(16.5f, 0.755f, 4f), new Vector2(1.25f, 0.65f)),    // stół
+        (new Vector3(3f, 0.75f, 13.55f), new Vector2(1.25f, 0.55f)),    // biurko w gabinecie
+        (new Vector3(0.275f, 1.8f, 11f), new Vector2(0.2f, 0.85f)),     // regał w gabinecie
+        (new Vector3(16f, 1.8f, 13.725f), new Vector2(0.85f, 0.2f)),    // regał w pralni
+        (new Vector3(19.6f, 0.9f, 9.35f), new Vector2(0.5f, 1.2f)),     // pralki
+        (new Vector3(3.2f, U + 0.55f, 0.3f), new Vector2(0.35f, 0.3f)), // szafka nocna L
+        (new Vector3(5.8f, U + 0.55f, 0.3f), new Vector2(0.35f, 0.3f)), // szafka nocna P
+        (new Vector3(19.55f, U + 0.75f, 5f), new Vector2(0.55f, 1.25f)),// biurko gościa
+        (new Vector3(16.5f, U + 0.55f, 1.4f), new Vector2(1.2f, 1.4f)), // łóżko gościa
+        (new Vector3(0.275f, U + 1f, 9.5f), new Vector2(0.25f, 1.05f)), // półka z zabawkami
+        (new Vector3(9.275f, U + 1.8f, 12f), new Vector2(0.2f, 0.85f)), // regał na piętrze
+    };
+
+    static readonly (Vector3 c, Vector2 size)[] DecorFloors =
+    {
+        (new Vector3(6f, 0f, 6f), new Vector2(2.5f, 1.6f)),        // salon
+        (new Vector3(2f, 0f, 10f), new Vector2(2.5f, 2f)),         // gabinet
+        (new Vector3(16.5f, 0f, 11f), new Vector2(3f, 2f)),        // pralnia
+        (new Vector3(10.2f, 0f, 11.5f), new Vector2(1.4f, 3f)),    // hall parteru
+        (new Vector3(3.5f, U, 11f), new Vector2(3.5f, 2.5f)),      // pokój dziecka
+        (new Vector3(6.5f, U, 5f), new Vector2(1.6f, 2.5f)),       // sypialnia
+        (new Vector3(16f, U, 5f), new Vector2(3f, 2.5f)),          // pokój gościa
+    };
+
+    static Dictionary<string, GameObject> CreateDecor()
+    {
+        var d = new Dictionary<string, GameObject>();
+        GameObject D(string name, VisualBuilder b) => d[name] = Prop(DecorDir, name, b, rootCollider: false);
+
+        D("Book", v => Box("Book", v, new Vector3(0, 0.015f, 0), new Vector3(0.15f, 0.03f, 0.22f), mBlue));
+        D("BookStack", v =>
+        {
+            Box("B1", v, new Vector3(0, 0.02f, 0), new Vector3(0.17f, 0.04f, 0.24f), mRed);
+            Box("B2", v, new Vector3(0.01f, 0.055f, 0), new Vector3(0.15f, 0.03f, 0.22f), mPaper);
+            Box("B3", v, new Vector3(-0.01f, 0.085f, 0.01f), new Vector3(0.16f, 0.03f, 0.21f), mFabric);
+        });
+        D("Mug", v =>
+        {
+            Cyl("Cup", v, new Vector3(0, 0.045f, 0), 0.04f, 0.09f, mCeramic);
+            Box("Handle", v, new Vector3(0.05f, 0.045f, 0), new Vector3(0.02f, 0.05f, 0.015f), mCeramic);
+        });
+        D("Plate", v => Cyl("Plate", v, new Vector3(0, 0.008f, 0), 0.12f, 0.015f, mCeramic));
+        D("Bowl", v => Prim(PrimitiveType.Sphere, "Bowl", v, new Vector3(0, 0.04f, 0), new Vector3(0.2f, 0.08f, 0.2f), mCeramic, false));
+        D("Remote", v => Box("Remote", v, new Vector3(0, 0.01f, 0), new Vector3(0.05f, 0.02f, 0.17f), mDark));
+        D("Notebook", v => Box("Notebook", v, new Vector3(0, 0.006f, 0), new Vector3(0.22f, 0.012f, 0.16f), mPaper));
+        D("SmallBox", v => Box("Box", v, new Vector3(0, 0.04f, 0), new Vector3(0.15f, 0.08f, 0.11f), mCardboard));
+        D("Candle", v =>
+        {
+            Cyl("Wax", v, new Vector3(0, 0.06f, 0), 0.03f, 0.12f, mCandle);
+            Sph("Flame", v, new Vector3(0, 0.135f, 0), 0.02f, mGold);
+        });
+        D("Bottle", v =>
+        {
+            Cyl("Body", v, new Vector3(0, 0.08f, 0), 0.035f, 0.16f, mGlass);
+            Cyl("Neck", v, new Vector3(0, 0.19f, 0), 0.013f, 0.06f, mGlass);
+        });
+        D("PictureFrame", v =>
+        {
+            var f = Box("Frame", v, new Vector3(0, 0.1f, 0), new Vector3(0.15f, 0.2f, 0.02f), mWood);
+            f.transform.localRotation = Quaternion.Euler(-12, 0, 0);
+        });
+        D("TableLamp", v =>
+        {
+            Cyl("Base", v, new Vector3(0, 0.01f, 0), 0.07f, 0.02f, mMetal);
+            Cyl("Stem", v, new Vector3(0, 0.14f, 0), 0.01f, 0.24f, mMetal);
+            Cyl("Shade", v, new Vector3(0, 0.28f, 0), 0.1f, 0.14f, mPaper);
+        });
+        D("SmallPlant", v =>
+        {
+            Cyl("Pot", v, new Vector3(0, 0.05f, 0), 0.06f, 0.1f, mBrick);
+            Sph("Leaves", v, new Vector3(0, 0.15f, 0), 0.16f, mTree);
+        });
+        D("CardboardBox", v => Box("Box", v, new Vector3(0, 0.175f, 0), new Vector3(0.45f, 0.35f, 0.35f), mCardboard));
+        D("FloorPlant", v =>
+        {
+            Cyl("Pot", v, new Vector3(0, 0.17f, 0), 0.17f, 0.34f, mBrick);
+            Sph("Leaves", v, new Vector3(0, 0.6f, 0), 0.6f, mTree);
+        });
+        D("ToyBlocks", v =>
+        {
+            Box("A", v, new Vector3(0, 0.05f, 0), Vector3.one * 0.1f, mRed);
+            Box("B", v, new Vector3(0.12f, 0.05f, 0.03f), Vector3.one * 0.1f, mBlue);
+            Box("C", v, new Vector3(0.05f, 0.15f, 0.01f), Vector3.one * 0.1f, mDuck);
+        });
+        D("Slippers", v =>
+        {
+            Box("L", v, new Vector3(-0.06f, 0.025f, 0), new Vector3(0.09f, 0.05f, 0.25f), mPink);
+            Box("R", v, new Vector3(0.06f, 0.025f, 0.02f), new Vector3(0.09f, 0.05f, 0.25f), mPink);
+        });
+        D("Basket", v => Cyl("Basket", v, new Vector3(0, 0.12f, 0), 0.2f, 0.24f, mTrunk));
+        D("GiftBoxDecor", v =>
+        {
+            Box("Box", v, new Vector3(0, 0.14f, 0), new Vector3(0.3f, 0.28f, 0.3f), mRed);
+            Box("RibbonA", v, new Vector3(0, 0.14f, 0), new Vector3(0.31f, 0.29f, 0.05f), mGold);
+            Box("RibbonB", v, new Vector3(0, 0.14f, 0), new Vector3(0.05f, 0.29f, 0.31f), mGold);
+        });
+        D("Cushion", v => Box("Cushion", v, new Vector3(0, 0.06f, 0), new Vector3(0.4f, 0.12f, 0.4f), mTeddy));
+        D("Rug", v => Box("Rug", v, new Vector3(0, 0.004f, 0), new Vector3(1f, 0.008f, 1f), mRug));
+        return d;
+    }
+
+    static void ScatterDecor(Transform house, int v)
+    {
+        var g = Group("Decor", house);
+
+        // dywany (stałe)
+        Place(decor["Rug"], g, new Vector3(3.5f, 0, 4f), 0).transform.localScale = new Vector3(3f, 1f, 2.2f);
+        Place(decor["Rug"], g, new Vector3(4f, U, 11f), 0).transform.localScale = new Vector3(2.5f, 1f, 2f);
+        Place(decor["Rug"], g, new Vector3(16.5f, U, 4.5f), 0).transform.localScale = new Vector3(2.2f, 1f, 1.6f);
+
+        // prezenty-dekoracje pod choinką (to nie łup!)
+        var giftSpots = new[] { new Vector3(1.75f, 0, 7.5f), new Vector3(0.45f, 0, 7.55f), new Vector3(1.9f, 0, 6.85f) };
+        for (int k = 0; k < giftSpots.Length; k++) Place(decor["GiftBoxDecor"], g, giftSpots[k], k * 25f);
+
+        // miejsca zajęte przez łup tego wariantu, wazony i zabawki – tam nie stawiamy dekoracji
+        var avoid = new List<Vector3>();
+        for (int i = 0; i < ItemCatalog.Ids.Length; i++) avoid.Add(ItemSlots[(i + v * 4) % ItemSlots.Length].pos);
+        avoid.AddRange(VaseSpots);
+        avoid.AddRange(ToySpots);
+        var placed = new List<Vector3>();
+
+        for (int s = 0; s < DecorSurfaces.Length; s++)
+        {
+            var (c, size) = DecorSurfaces[s];
+            int count = Mathf.Clamp(Mathf.RoundToInt(size.x * size.y * 5f) + 1, 1, 5);
+            Scatter(g, c, size, count, SmallDecor, 0.25f, new System.Random(1000 + v * 97 + s), avoid, placed);
+        }
+        for (int f = 0; f < DecorFloors.Length; f++)
+        {
+            var (c, size) = DecorFloors[f];
+            int count = Mathf.Clamp(Mathf.RoundToInt(size.x * size.y * 0.8f), 2, 6);
+            Scatter(g, c, size, count, FloorDecor, 0.6f, new System.Random(5000 + v * 131 + f), avoid, placed);
+        }
+    }
+
+    static void Scatter(Transform parent, Vector3 center, Vector2 size, int count, string[] pool, float avoidRadius,
+        System.Random rng, List<Vector3> avoid, List<Vector3> placed)
+    {
+        for (int n = 0; n < count; n++)
+        {
+            for (int attempt = 0; attempt < 15; attempt++)
+            {
+                var p = new Vector3(
+                    center.x + ((float)rng.NextDouble() - 0.5f) * size.x,
+                    center.y,
+                    center.z + ((float)rng.NextDouble() - 0.5f) * size.y);
+                if (TooClose(p, avoid, avoidRadius) || TooClose(p, placed, 0.2f)) continue;
+                string name = pool[rng.Next(pool.Length)];
+                Place(decor[name], parent, p, (float)rng.NextDouble() * 360f);
+                placed.Add(p);
+                break;
+            }
+        }
+    }
+
+    static bool TooClose(Vector3 p, List<Vector3> list, float r)
+    {
+        foreach (var q in list)
+            if (Mathf.Abs(q.y - p.y) < 0.5f && new Vector2(q.x - p.x, q.z - p.z).sqrMagnitude < r * r)
+                return true;
+        return false;
+    }
+
+    // =====================================================================
     // GRACZ, DOMOWNICY, KAMERA
     // =====================================================================
     static GameObject CreatePlayerPrefab()
@@ -684,6 +882,7 @@ public static class HouseBlockoutBuilder
         BuildStructure(house);
         BuildFurniture(house, props);
         PlaceItems(house, items, v);
+        ScatterDecor(house, v);
         BuildMarkers(house, setup);
         BuildHazards(house, V, props, camPrefab);
         BuildResidents(house, V, chars, props);

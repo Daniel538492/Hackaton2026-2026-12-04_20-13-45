@@ -93,12 +93,24 @@ namespace SantaHeist
             var p = gm.player;
             float w = Screen.width, h = Screen.height, s = h / 1080f;
 
-            // kryjówka
+            // kryjówka: szpara w drzwiach tylko, gdy patrzysz w stronę pokoju
             if (p.IsHidden)
             {
-                float slitH = 90f * s;
-                Fill(new Rect(0, 0, w, h / 2f - slitH / 2f), new Color(0, 0, 0, 0.93f));
-                Fill(new Rect(0, h / 2f + slitH / 2f, w, h / 2f), new Color(0, 0, 0, 0.93f));
+                if (p.Interaction.LooksOutOfHideSpot)
+                {
+                    float slitH = 90f * s;
+                    Fill(new Rect(0, 0, w, h / 2f - slitH / 2f), new Color(0, 0, 0, 0.96f));
+                    Fill(new Rect(0, h / 2f + slitH / 2f, w, h / 2f), new Color(0, 0, 0, 0.96f));
+                }
+                else
+                {
+                    Fill(new Rect(0, 0, w, h), new Color(0.03f, 0.02f, 0.01f, 1f));
+                    GUI.Label(new Rect(0, h * 0.45f, w, 40 * s), "<color=#777777>(wnętrze szafy – obróć się do drzwi)</color>", centerText);
+                }
+                var hunter = Resident.HunterOf(p.Interaction.HiddenIn);
+                if (hunter != null)
+                    GUI.Label(new Rect(0, h * 0.32f, w, 50 * s),
+                        $"<color=#ff4040><b>{hunter.displayName} widział, gdzie się schowałeś! Uciekaj!</b></color>", centerMid);
             }
 
             // alarm i pościg
@@ -158,6 +170,17 @@ namespace SantaHeist
             var msg = gm.Message;
             if (msg != null) GUI.Label(new Rect(0, h * 0.25f, w, 60 * s), msg, centerMid);
 
+            // kondycja
+            if (p.Stamina < 0.999f)
+            {
+                var sb2 = new Rect(w / 2f - 120 * s, h - 40 * s, 240 * s, 12 * s);
+                Fill(sb2, Panel);
+                var col = p.Exhausted ? new Color(1f, 0.35f, 0.2f, 0.9f) : new Color(0.4f, 0.85f, 1f, 0.9f);
+                Fill(new Rect(sb2.x, sb2.y, sb2.width * p.Stamina, sb2.height), col);
+                GUI.Label(new Rect(0, h - 72 * s, w, 30 * s),
+                    p.Exhausted ? "<color=#ff8060>zadyszka – odpocznij</color>" : "<color=#9ad0ff>kondycja</color>", centerText);
+            }
+
             // status
             var status = new StringBuilder();
             status.Append(p.transform.position.y > 2.5f ? "Piętro" : "Parter");
@@ -168,7 +191,7 @@ namespace SantaHeist
             GUI.Label(new Rect(20 * s, h - 60 * s, w * 0.6f, 40 * s), status.ToString(), text);
 
             GUI.Label(new Rect(w * 0.45f, h - 46 * s, w * 0.55f - 20 * s, 30 * s),
-                "WASD ruch · Shift bieg · C kucanie · E akcja · Esc pauza", small);
+                "WASD ruch · Shift bieg (kondycja) · C kucanie · E akcja · Esc pauza", small);
         }
 
         // ------------------------------------------------------------------ pomocnicze

@@ -276,11 +276,11 @@ namespace SantaHeist
             return points;
         }
 
-        public void Caught(Resident by)
+        public void Caught(Resident by, string reason = null)
         {
             if (State != GameState.Playing) return;
             player.Interaction.ForceUnhide();
-            Lose(by.catchText);
+            Lose(reason ?? by.catchText);
         }
 
         void Lose(string reason)

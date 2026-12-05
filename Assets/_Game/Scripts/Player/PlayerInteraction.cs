@@ -12,6 +12,20 @@ namespace SantaHeist
         public string Prompt { get; private set; }
         public HideSpot HiddenIn { get; private set; }
 
+        /// Czy gracz w kryjówce patrzy przez szparę w drzwiach (w stronę pokoju).
+        public bool LooksOutOfHideSpot
+        {
+            get
+            {
+                if (HiddenIn == null) return false;
+                var a = fps.cameraPivot.forward;
+                var b = HiddenIn.transform.forward;
+                a.y = 0f;
+                b.y = 0f;
+                return Vector3.Angle(a, b) < 55f && Mathf.Abs(Vector3.SignedAngle(Vector3.up, fps.cameraPivot.up, fps.cameraPivot.right)) < 50f;
+            }
+        }
+
         FPSController fps;
         bool inGiftZone, inChimney;
 
@@ -85,14 +99,15 @@ namespace SantaHeist
         {
             Resident.NotifyPlayerHiding(spot);
             HiddenIn = spot;
-            fps.SetHidden(true, spot.hidePoint);
+            fps.SetHidden(true, spot.hidePoint.position, spot.transform.forward);
+            Sfx.Play(Sfx.Creak, spot.transform.position, 0.4f);
         }
 
         void Unhide()
         {
             var spot = HiddenIn;
             HiddenIn = null;
-            fps.SetHidden(false, spot.exitPoint);
+            fps.SetHidden(false, spot.exitPoint.position, spot.transform.forward);
         }
 
         public void ForceUnhide()

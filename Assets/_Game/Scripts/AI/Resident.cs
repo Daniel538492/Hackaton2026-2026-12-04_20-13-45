@@ -61,7 +61,7 @@ namespace SantaHeist
 
         NavMeshAgent agent;
         Vector3 target, lastSeen;
-        float timer, lost, repath, turnDir = 1f;
+        float timer, lost, repath, openTimer, turnDir = 1f;
         HideSpot suspectHide;
         Vector3 bodyStandPos;
         Quaternion bodyStandRot;
@@ -153,12 +153,28 @@ namespace SantaHeist
             return !Physics.Linecast(eye, point, BlockMask, QueryTriggerInteraction.Ignore);
         }
 
-        /// Wywoływane, zanim gracz wejdzie do kryjówki: kto go goni i widzi, zapamiętuje szafę.
+        /// Wywoływane, zanim gracz wejdzie do kryjówki: każdy obudzony domownik, który to widzi,
+        /// zapamiętuje szafę, idzie do niej, otwiera ją i łapie Mikołaja.
         public static void NotifyPlayerHiding(HideSpot spot)
         {
             foreach (var r in All)
-                if (r.State == ResidentState.Chasing && r.CanSeePlayer(true))
-                    r.suspectHide = spot;
+            {
+                if (r.State == ResidentState.Sleeping || r.State == ResidentState.Waking) continue;
+                if (!r.CanSeePlayer(true)) continue;
+                if (r.State != ResidentState.Chasing) r.StartChase();
+                r.suspectHide = spot;
+                r.openTimer = 0f;
+            }
+        }
+
+        /// Domownik, który widział, jak gracz wchodzi do tej kryjówki (albo null).
+        public static Resident HunterOf(HideSpot spot)
+        {
+            if (spot == null) return null;
+            foreach (var r in All)
+                if (r.suspectHide == spot)
+                    return r;
+            return null;
         }
 
         // ------------------------------------------------------------------ stany
@@ -218,14 +234,36 @@ namespace SantaHeist
 
             if (suspectHide != null)
             {
-                Vector3 door = suspectHide.exitPoint.position;
-                if (repath <= 0f) { SetDestination(door); repath = 0.3f; }
-                if (FlatDistance(transform.position, door) < 1.2f)
+                bool stillInside = p.IsHidden && p.Interaction.HiddenIn == suspectHide;
+                if (!stillInside)
                 {
-                    if (p.IsHidden && p.Interaction.HiddenIn == suspectHide) GameManager.I.Caught(this);
-                    else suspectHide = null;
+                    // wyszedł z szafy, zanim domownik doszedł – zwykły pościg
+                    suspectHide = null;
+                    openTimer = 0f;
                 }
-                return;
+                else if (openTimer > 0f)
+                {
+                    // otwiera szafę
+                    FaceTowards(suspectHide.transform.position);
+                    openTimer -= Time.deltaTime;
+                    if (openTimer <= 0f)
+                        GameManager.I.Caught(this,
+                            $"{displayName} widział, jak wchodzisz do szafy – otworzył ją i złapał Mikołaja!");
+                    return;
+                }
+                else
+                {
+                    Vector3 door = suspectHide.exitPoint.position;
+                    if (repath <= 0f) { SetDestination(door); repath = 0.3f; }
+                    if (FlatDistance(transform.position, door) < 1.2f)
+                    {
+                        openTimer = 0.9f;
+                        if (agent.isOnNavMesh) agent.ResetPath();
+                        Sfx.Play(Sfx.Creak, suspectHide.transform.position, 1f);
+                        GameManager.I.ShowMessage($"{displayName} otwiera szafę…", 2f);
+                    }
+                    return;
+                }
             }
 
             if (CanSeePlayer())
@@ -300,6 +338,7 @@ namespace SantaHeist
         {
             State = ResidentState.Sleeping;
             suspectHide = null;
+            openTimer = 0f;
             if (agent.enabled) agent.enabled = false;
             if (sleepPose) transform.SetPositionAndRotation(sleepPose.position, sleepPose.rotation);
             if (liesDown)
@@ -334,6 +373,14 @@ namespace SantaHeist
         {
             if (!agent.enabled || !agent.isOnNavMesh) return true;
             return !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.3f;
+        }
+
+        void FaceTowards(Vector3 point)
+        {
+            Vector3 d = point - transform.position;
+            d.y = 0f;
+            if (d.sqrMagnitude > 0.001f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 360f * Time.deltaTime);
         }
 
         static float FlatDistance(Vector3 a, Vector3 b)
