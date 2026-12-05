@@ -161,8 +161,13 @@ namespace SantaHeist
                 ? $"<color=#ffd54a>[{keyName}] Schowaj list</color>"
                 : $"<b>[{keyName}]</b> Lista  ({gm.House.shoppingList.Count - gm.ListRemaining}/{gm.House.shoppingList.Count})";
             if (!gm.Delivered)
-                hint += $"\n<color=#ffd54a>Prezenty pod choinkę: {gm.ToDeliver.Count}</color>";
-            var hintRect = new Rect(20 * s, 20 * s, 270 * s, (!gm.Delivered ? 82f : 48f) * s);
+            {
+                bool randomTree = gm.House != null && gm.House.GetComponent<RandomTree>() != null;
+                hint += randomTree
+                    ? $"\n<color=#ffd54a>Prezenty pod choinkę ({gm.ToDeliver.Count}) – szukaj w domu!</color>"
+                    : $"\n<color=#ffd54a>Prezenty pod choinkę: {gm.ToDeliver.Count}</color>";
+            }
+            var hintRect = new Rect(20 * s, 20 * s, (!gm.Delivered ? 420f : 270f) * s, (!gm.Delivered ? 82f : 48f) * s);
             Fill(hintRect, Panel);
             GUI.Label(Inset(hintRect, 10 * s), hint, text);
 

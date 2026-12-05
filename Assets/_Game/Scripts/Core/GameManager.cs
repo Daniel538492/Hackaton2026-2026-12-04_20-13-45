@@ -233,7 +233,10 @@ namespace SantaHeist
             State = GameState.Playing;
             player.ControlEnabled = true;
             SetCursor(true);
-            if (!Delivered) ShowMessage("Najpierw zostaw prezenty pod choinką!", 4f);
+            if (!Delivered)
+                ShowMessage(House.GetComponent<RandomTree>()
+                    ? "Znajdź choinkę – stoi w którymś pokoju – i zostaw pod nią prezenty!"
+                    : "Najpierw zostaw prezenty pod choinką!", 4f);
         }
 
         void SetPaused(bool paused)

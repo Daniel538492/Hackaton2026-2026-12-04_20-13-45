@@ -22,7 +22,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Rendering;
 
-public static class HouseBlockoutBuilder
+public static partial class HouseBlockoutBuilder
 {
     const string Root = "Assets/_Game";
     const string MatDir = Root + "/Art/Placeholder/Materials";
@@ -1207,15 +1207,18 @@ public static class HouseBlockoutBuilder
     // =====================================================================
     // SCENA GRY
     // =====================================================================
-    static void BuildGameScene(GameObject[] houses, GameObject playerPrefab)
+    static void BuildGameScene(GameObject[] houses, GameObject playerPrefab, Vector3? playerPos = null,
+        float groundY = -0.25f)
     {
         var gmGo = new GameObject("GameManager");
         var gm = gmGo.AddComponent<GameManager>();
         gmGo.AddComponent<Hud>();
         gm.housePrefabs = houses;
+        // komiksowy wygląd (kontur + progi światła) – parametry w Inspectorze GameManagera
+        gmGo.AddComponent<ComicLook>().shader = AssetDatabase.LoadAssetAtPath<Shader>(Root + "/Shaders/ComicLook.shader");
 
         var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
-        player.transform.position = new Vector3(0.75f, 0f, 4f);
+        player.transform.position = playerPos ?? new Vector3(0.75f, 0f, 4f);
         gm.player = player.GetComponent<FPSController>();
 
         var env = new GameObject("Environment").transform;
@@ -1228,7 +1231,7 @@ public static class HouseBlockoutBuilder
         moon.intensity = 0.3f;
         moon.shadows = LightShadows.Soft;
 
-        Box("SnowGround", env, new Vector3(10f, -0.25f, 7f), new Vector3(120f, 0.1f, 120f), mSnow, true);
+        Box("SnowGround", env, new Vector3(10f, groundY, 7f), new Vector3(120f, 0.1f, 120f), mSnow, true);
 
         RenderSettings.skybox = null;
         RenderSettings.ambientMode = AmbientMode.Flat;
