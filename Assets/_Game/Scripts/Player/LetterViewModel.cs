@@ -37,9 +37,9 @@ namespace SantaHeist
         public float walkBobAmp = 0.010f;
 
         [Header("Pozycje względem kamery")]
-        public Vector3 hiddenLocalPos = new Vector3(0.02f, -0.48f, 0.24f);
+        public Vector3 hiddenLocalPos = new Vector3(0.02f, -0.52f, 0.28f);
         public Vector3 hiddenLocalEuler = new Vector3(56f, 4f, -8f);
-        public Vector3 shownLocalPos = new Vector3(0f, -0.025f, 0.385f);
+        public Vector3 shownLocalPos = new Vector3(0f, -0.035f, 0.455f);
         public Vector3 shownLocalEuler = new Vector3(-6f, 0f, 0f);
 
         public bool IsShown => isOpen;
@@ -174,16 +174,17 @@ namespace SantaHeist
             swayPivot = new GameObject("SwayPivot").transform;
             swayPivot.SetParent(vmRoot, false);
 
-            // Materiały URP/Lit
-            var mCoat = MakeMat(new Color(0.76f, 0.11f, 0.11f), 0.18f, 0f, new Color(0.08f, 0.01f, 0.01f));
-            var mFur = MakeMat(new Color(0.93f, 0.91f, 0.87f), 0.08f, 0f, new Color(0.09f, 0.085f, 0.08f));
-            var mMitten = MakeMat(new Color(0.28f, 0.11f, 0.07f), 0.25f, 0f, new Color(0.04f, 0.02f, 0.01f));
+            // Materiały URP/Lit z delikatną emisją (czytelne w ciemnych pokojach, bez świecenia na otoczenie)
+            var mCoat = MakeMat(new Color(0.76f, 0.11f, 0.11f), 0.18f, 0f, new Color(0.22f, 0.03f, 0.03f));
+            var mFur = MakeMat(new Color(0.93f, 0.91f, 0.87f), 0.08f, 0f, new Color(0.24f, 0.23f, 0.21f));
+            var mMitten = MakeMat(new Color(0.32f, 0.13f, 0.08f), 0.25f, 0f, new Color(0.11f, 0.05f, 0.03f));
 
-            // Kartka papieru: lekko pożółkły papier z subtelną emisją (czytelna w ciemności, nie świeci jak latarka)
+            // Kartka papieru: lekko pożółkły papier z _EmissionMap = paperTex (tekstura pergaminu i ramka są ostre nawet w pełnej ciemności!)
             var paperTex = CreateParchmentTexture();
-            var mPaper = MakeMat(Color.white, 0.12f, 0f, new Color(0.32f, 0.28f, 0.21f));
+            var mPaper = MakeMat(Color.white, 0.12f, 0f, new Color(0.46f, 0.42f, 0.34f));
             mPaper.SetTexture("_BaseMap", paperTex);
             mPaper.SetTexture("_MainTex", paperTex);
+            mPaper.SetTexture("_EmissionMap", paperTex);
 
             // Fizyczna kartka (0.245 m × 0.315 m)
             var paper = Part(PrimitiveType.Cube, "LetterSheet", swayPivot, Vector3.zero, new Vector3(0.245f, 0.315f, 0.004f), mPaper);
@@ -240,6 +241,8 @@ namespace SantaHeist
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.worldCamera = overlayCam;
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 10;
 
             var rt = canvasGo.GetComponent<RectTransform>();
             rt.sizeDelta = new Vector2(490f, 630f);
@@ -458,7 +461,7 @@ namespace SantaHeist
                 string id = list[i];
                 string display = ItemCatalog.NameOf(id);
 
-                var rowGo = new GameObject("Row_" + id);
+                var rowGo = new GameObject("Row_" + id, typeof(RectTransform));
                 rowGo.transform.SetParent(listContainer, false);
                 SetRect(rowGo, new Vector2(0f, -i * rowHeight), new Vector2(396f, rowHeight));
 
