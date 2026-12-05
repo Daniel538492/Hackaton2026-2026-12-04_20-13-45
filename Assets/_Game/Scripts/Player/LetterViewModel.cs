@@ -193,9 +193,9 @@ namespace SantaHeist
             Part(PrimitiveType.Cylinder, "WaxSeal", swayPivot, new Vector3(0.088f, 0.122f, -0.003f), new Vector3(0.024f, 0.0022f, 0.024f), sealMat)
                 .localRotation = Quaternion.Euler(90f, 0f, 0f);
 
-            // Ręce Mikołaja trzymające list z obu stron (czerwone rękawy + białe futerko + rękawice z kciukami!)
-            BuildSantaHand("LeftHand", swayPivot, -1f, mCoat, mFur, mMitten);
-            BuildSantaHand("RightHand", swayPivot, +1f, mCoat, mFur, mMitten);
+            // Ręce Mikołaja trzymające list z obu stron (spójna hierarchia: Rękaw -> Mankiet -> Dłoń -> Kciuk i palce)
+            BuildSantaArm("LeftArm", swayPivot, -1f, mCoat, mFur, mMitten);
+            BuildSantaArm("RightArm", swayPivot, +1f, mCoat, mFur, mMitten);
 
             // World Space Canvas na przedniej stronie kartki (+2.5 mm od powierzchni, zero Z-fighting!)
             BuildWorldSpaceCanvas(swayPivot, paper);
@@ -205,27 +205,48 @@ namespace SantaHeist
             vmRoot.gameObject.SetActive(false);
         }
 
-        void BuildSantaHand(string name, Transform parent, float side, Material mCoat, Material mFur, Material mMitten)
+        void BuildSantaArm(string name, Transform parent, float side, Material mCoat, Material mFur, Material mMitten)
         {
-            var hand = new GameObject(name).transform;
-            hand.SetParent(parent, false);
-            hand.localPosition = new Vector3(side * 0.126f, -0.045f, 0.008f);
-            hand.localRotation = Quaternion.Euler(14f, side * -12f, side * 16f);
+            // Jedna spójna oś przedramienia (+Y = w górę ku dłoni), bez niejednorodnej skali na rodzicach (zero rozjeżdżania!)
+            var armRoot = new GameObject(name).transform;
+            armRoot.SetParent(parent, false);
+            armRoot.localPosition = new Vector3(side * 0.146f, -0.098f, 0.012f);
+            armRoot.localRotation = Quaternion.Euler(26f, side * -8f, side * 24f);
 
-            // Rękaw czerwonego płaszcza Mikołaja (schodzi w dół i w stronę gracza)
-            var sleeve = Part(PrimitiveType.Capsule, "Sleeve", hand, new Vector3(side * 0.048f, -0.145f, -0.045f), new Vector3(0.068f, 0.125f, 0.068f), mCoat);
-            sleeve.localRotation = Quaternion.Euler(34f, 0f, side * -20f);
+            // 1. Czerwony rękaw (masywny, gruby rękaw zimowego płaszcza wychodzący z dolnego rogu ekranu)
+            var sleevePivot = new GameObject("Sleeve").transform;
+            sleevePivot.SetParent(armRoot, false);
+            sleevePivot.localPosition = new Vector3(0f, -0.145f, 0f);
+            Part(PrimitiveType.Capsule, "SleeveMesh", sleevePivot, Vector3.zero, new Vector3(0.104f, 0.175f, 0.104f), mCoat);
 
-            // Biały futerkowy mankiet
-            var cuff = Part(PrimitiveType.Cylinder, "FurCuff", hand, new Vector3(side * 0.018f, -0.048f, -0.012f), new Vector3(0.076f, 0.024f, 0.076f), mFur);
-            cuff.localRotation = Quaternion.Euler(28f, 0f, side * -18f);
+            // 2. Biały puszysty mankiet (dziecko rękawa, wyraźnie nachodzi na koniec rękawa i początek rękawicy — zero szczelin!)
+            var cuffPivot = new GameObject("FurCuff").transform;
+            cuffPivot.SetParent(sleevePivot, false);
+            cuffPivot.localPosition = new Vector3(0f, 0.138f, 0f);
+            Part(PrimitiveType.Cylinder, "FurCuffMesh", cuffPivot, Vector3.zero, new Vector3(0.118f, 0.036f, 0.118f), mFur);
+            // Lekkie zaokrąglone wykończenie futerka na krawędzi mankietu
+            Part(PrimitiveType.Sphere, "FurFluff", cuffPivot, new Vector3(0f, 0.018f, 0f), new Vector3(0.116f, 0.044f, 0.116f), mFur);
 
-            // Dłoń w ciepłej rękawicy (za krawędzią kartki)
-            Part(PrimitiveType.Sphere, "Palm", hand, new Vector3(side * 0.004f, 0.008f, 0.012f), new Vector3(0.054f, 0.064f, 0.042f), mMitten);
+            // 3. Masywna brązowa dłoń / zimowa rękawica (dziecko mankietu, zaczyna się wewnątrz mankietu!)
+            var mittenPivot = new GameObject("Mitten").transform;
+            mittenPivot.SetParent(cuffPivot, false);
+            mittenPivot.localPosition = new Vector3(side * -0.008f, 0.042f, 0.004f);
+            mittenPivot.localRotation = Quaternion.Euler(-14f, side * 6f, side * -10f);
+            Part(PrimitiveType.Sphere, "PalmMesh", mittenPivot, new Vector3(0f, 0.014f, 0.008f), new Vector3(0.076f, 0.086f, 0.058f), mMitten);
 
-            // Kciuk zachodzący na przednią krawędź kartki!
-            var thumb = Part(PrimitiveType.Capsule, "Thumb", hand, new Vector3(side * -0.016f, 0.022f, -0.012f), new Vector3(0.022f, 0.026f, 0.018f), mMitten);
-            thumb.localRotation = Quaternion.Euler(8f, 0f, side * 52f);
+            // 4a. Palce rękawicy podtrzymujące tylną stronę kartki (z tyłu za kartką)
+            var fingersPivot = new GameObject("Fingers").transform;
+            fingersPivot.SetParent(mittenPivot, false);
+            fingersPivot.localPosition = new Vector3(side * -0.022f, 0.028f, 0.022f);
+            fingersPivot.localRotation = Quaternion.Euler(0f, 0f, side * 18f);
+            Part(PrimitiveType.Capsule, "FingersMesh", fingersPivot, Vector3.zero, new Vector3(0.052f, 0.042f, 0.030f), mMitten);
+
+            // 4b. Gruby zimowy kciuk (dziecko dłoni, łapie wyłącznie sam brzeg kartki poniżej listy — nie zasłania tekstu!)
+            var thumbPivot = new GameObject("Thumb").transform;
+            thumbPivot.SetParent(mittenPivot, false);
+            thumbPivot.localPosition = new Vector3(side * -0.026f, 0.026f, -0.018f);
+            thumbPivot.localRotation = Quaternion.Euler(6f, side * -10f, side * 44f);
+            Part(PrimitiveType.Capsule, "ThumbMesh", thumbPivot, Vector3.zero, new Vector3(0.032f, 0.036f, 0.026f), mMitten);
         }
 
         void BuildWorldSpaceCanvas(Transform parent, Transform paper)
