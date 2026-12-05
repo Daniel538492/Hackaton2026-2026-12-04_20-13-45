@@ -1,0 +1,562 @@
+/* ============================================================================
+   CHRISTMAS HEIST — Main Menu Stylesheet (Unity CSS / USS)
+   Czysty, responsywny układ oraz grafiki i typografia stylowane wyłącznie w CSS.
+   ============================================================================ */
+
+:root {
+    --gold: #f5c95d;
+    --gold-bright: #ffebb0;
+    --gold-border: rgba(245, 201, 93, 0.45);
+    --crimson: #c92434;
+    --crimson-hover: #e33042;
+    --crimson-deep: #82121d;
+    --pine: #1a5433;
+    --pine-hover: #247044;
+    --pine-border: rgba(110, 204, 148, 0.45);
+    --snow: #f5f8ff;
+    --frost: #c6d8f0;
+    --muted: #8ea5c4;
+    --glass-bg: rgba(9, 16, 33, 0.82);
+    --glass-modal: rgba(11, 19, 40, 0.94);
+    --btn-bg: rgba(20, 34, 64, 0.84);
+    --btn-hover: rgba(34, 56, 98, 0.95);
+    --btn-border: rgba(198, 216, 240, 0.24);
+}
+
+/* ---------- Root & Main Layout ---------- */
+
+.menu-root {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 48px 72px;
+    overflow: hidden;
+}
+
+.left-column {
+    width: 480px;
+    flex-shrink: 0;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+}
+
+/* ---------- Main Festive Menu Card ---------- */
+
+.menu-card {
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    background-color: var(--glass-bg);
+    border-width: 2px;
+    border-color: var(--gold-border);
+    border-radius: 22px;
+    padding: 34px 36px 34px 36px;
+    transition-property: opacity, translate;
+    transition-duration: 0.45s;
+    transition-timing-function: ease-out;
+}
+
+.menu-card--hidden {
+    opacity: 0;
+    translate: -28px 0;
+}
+
+/* Pure CSS Festive Ribbon Bar */
+.festive-ribbon {
+    flex-direction: row;
+    flex-shrink: 0;
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 28px;
+}
+
+.ribbon-seg {
+    flex-grow: 1;
+    height: 100%;
+}
+
+.ribbon-seg--red {
+    background-color: var(--crimson);
+}
+
+.ribbon-seg--gold {
+    background-color: var(--gold);
+}
+
+.ribbon-seg--pine {
+    background-color: var(--pine-hover);
+}
+
+.ribbon-seg--snow {
+    background-color: var(--snow);
+}
+
+/* ---------- Title Typography ---------- */
+
+.title-block {
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    margin-bottom: 24px;
+}
+
+.title-primary {
+    font-size: 54px;
+    color: #ff4759;
+    -unity-font-style: bold;
+    letter-spacing: 4px;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgba(245, 201, 93, 0.72);
+    text-shadow: 0 5px 14px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.title-secondary {
+    font-size: 44px;
+    color: var(--snow);
+    -unity-font-style: bold;
+    letter-spacing: 12px;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1.5px;
+    -unity-text-outline-color: rgba(10, 18, 38, 0.95);
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 4px;
+    margin-bottom: 0;
+    padding: 0;
+}
+
+/* Pure CSS Golden Ornament Divider */
+.divider-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 14px;
+    margin-bottom: 28px;
+}
+
+.divider-line {
+    flex-grow: 1;
+    height: 1px;
+    background-color: var(--gold-border);
+}
+
+.divider-diamond {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    background-color: var(--gold);
+    rotate: 45deg;
+    margin-left: 14px;
+    margin-right: 14px;
+    border-width: 1px;
+    border-color: var(--gold-bright);
+}
+
+/* ---------- Menu Buttons ---------- */
+
+.button-stack {
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+}
+
+.menu-btn {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    height: 58px;
+    padding: 0 20px;
+    margin-bottom: 12px;
+    border-radius: 13px;
+    border-width: 2px;
+    border-color: var(--btn-border);
+    background-color: var(--btn-bg);
+    color: var(--snow);
+    transition-property: background-color, border-color, scale, translate;
+    transition-duration: 0.16s;
+    transition-timing-function: ease-out;
+}
+
+.menu-btn:hover {
+    background-color: var(--btn-hover);
+    border-color: var(--gold);
+    scale: 1.02 1.02;
+    translate: 4px 0;
+}
+
+.menu-btn:active {
+    scale: 0.98 0.98;
+    translate: 2px 1px;
+}
+
+.menu-btn--primary {
+    height: 66px;
+    background-color: var(--crimson);
+    border-color: var(--gold);
+    border-bottom-width: 4px;
+    border-bottom-color: var(--crimson-deep);
+}
+
+.menu-btn--primary:hover {
+    background-color: var(--crimson-hover);
+    border-color: var(--gold-bright);
+    border-bottom-color: #9e1524;
+    scale: 1.03 1.03;
+    translate: 5px 0;
+}
+
+.menu-btn--pine {
+    background-color: rgba(24, 68, 44, 0.84);
+    border-color: var(--pine-border);
+}
+
+.menu-btn--pine:hover {
+    background-color: rgba(34, 96, 62, 0.95);
+    border-color: var(--gold);
+}
+
+.menu-btn--ghost {
+    height: 52px;
+    margin-bottom: 0;
+    background-color: rgba(14, 22, 42, 0.72);
+    border-color: rgba(198, 216, 240, 0.18);
+}
+
+.menu-btn--ghost:hover {
+    background-color: rgba(130, 26, 40, 0.76);
+    border-color: rgba(255, 128, 140, 0.75);
+}
+
+.btn-left {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* Pure CSS vertical accent bar inside each button */
+.btn-accent {
+    width: 4px;
+    height: 24px;
+    border-radius: 2px;
+    margin-right: 14px;
+    flex-shrink: 0;
+}
+
+.btn-accent--gold {
+    background-color: var(--gold-bright);
+}
+
+.btn-accent--frost {
+    background-color: var(--frost);
+}
+
+.btn-accent--pine {
+    background-color: #7ee3a8;
+}
+
+.btn-accent--red {
+    background-color: #ff6b78;
+}
+
+.btn-label {
+    font-size: 20px;
+    color: var(--snow);
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+    margin: 0;
+    padding: 0;
+}
+
+.btn-label--primary {
+    font-size: 23px;
+    color: #ffffff;
+    letter-spacing: 3px;
+}
+
+.btn-label--subtle {
+    font-size: 18px;
+    color: var(--frost);
+}
+
+.btn-hint {
+    font-size: 12px;
+    color: var(--gold-bright);
+    -unity-font-style: bold;
+    letter-spacing: 1.5px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.34);
+    border-width: 1px;
+    border-color: rgba(245, 201, 93, 0.45);
+    flex-shrink: 0;
+    margin: 0;
+}
+
+/* ---------- Modal Overlays (Settings & How-To-Play) ---------- */
+
+.modal-backdrop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(4, 8, 20, 0.74);
+    justify-content: center;
+    align-items: center;
+    transition-property: opacity;
+    transition-duration: 0.2s;
+}
+
+.modal-backdrop--hidden {
+    display: none;
+    opacity: 0;
+}
+
+.modal-card {
+    width: 640px;
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    background-color: var(--glass-modal);
+    border-width: 2px;
+    border-color: var(--gold);
+    border-radius: 20px;
+    padding: 32px 36px;
+}
+
+.modal-title {
+    font-size: 28px;
+    color: var(--gold);
+    -unity-font-style: bold;
+    letter-spacing: 3px;
+    -unity-text-align: middle-center;
+    text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+    flex-shrink: 0;
+    margin: 0 0 18px 0;
+    padding: 0;
+}
+
+.modal-divider {
+    height: 1px;
+    background-color: var(--gold-border);
+    flex-shrink: 0;
+    margin-bottom: 22px;
+}
+
+.modal-body-text {
+    font-size: 16px;
+    color: var(--snow);
+    white-space: normal;
+    flex-shrink: 0;
+    margin: 0 0 22px 0;
+    padding: 0;
+    -unity-paragraph-spacing: 6px;
+}
+
+/* ---------- Settings Rows & Sliders ---------- */
+
+.settings-list {
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    margin-bottom: 24px;
+}
+
+.setting-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    height: 54px;
+    padding: 0 18px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background-color: rgba(20, 34, 66, 0.72);
+    border-width: 1px;
+    border-color: rgba(198, 216, 240, 0.2);
+}
+
+.setting-label {
+    font-size: 16px;
+    color: var(--snow);
+    -unity-font-style: bold;
+    letter-spacing: 0.6px;
+    width: 210px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.setting-slider-group {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+    justify-content: flex-end;
+}
+
+.setting-slider {
+    flex-grow: 1;
+    max-width: 220px;
+    margin-right: 14px;
+}
+
+.setting-slider .unity-base-slider__tracker {
+    height: 6px;
+    background-color: rgba(198, 216, 240, 0.25);
+    border-radius: 3px;
+    border-width: 0;
+}
+
+.setting-slider .unity-base-slider__dragger {
+    width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background-color: var(--gold);
+    border-width: 2px;
+    border-color: var(--gold-bright);
+    margin-top: -6px;
+}
+
+.setting-value {
+    width: 52px;
+    font-size: 15px;
+    color: var(--gold-bright);
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.toggle-btn {
+    min-width: 112px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 9px;
+    border-width: 2px;
+    border-color: var(--pine-border);
+    background-color: var(--pine);
+    color: #ffffff;
+    font-size: 14px;
+    -unity-font-style: bold;
+    letter-spacing: 1.5px;
+    transition-property: background-color, border-color, scale;
+    transition-duration: 0.14s;
+}
+
+.toggle-btn:hover {
+    border-color: var(--gold);
+    scale: 1.03 1.03;
+}
+
+.toggle-btn--off {
+    background-color: rgba(40, 48, 72, 0.8);
+    border-color: rgba(198, 216, 240, 0.28);
+    color: var(--muted);
+}
+
+/* ---------- Controls Grid (How-To-Play Modal) ---------- */
+
+.controls-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    flex-shrink: 0;
+    margin-bottom: 22px;
+}
+
+.control-chip {
+    width: 48%;
+    height: 52px;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 0 14px;
+    margin-bottom: 10px;
+    border-radius: 11px;
+    background-color: rgba(20, 34, 66, 0.72);
+    border-width: 1px;
+    border-color: rgba(198, 216, 240, 0.2);
+}
+
+.keycap {
+    min-width: 72px;
+    height: 30px;
+    padding: 0 8px;
+    margin-right: 12px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    background-color: rgba(245, 201, 93, 0.16);
+    border-width: 1px;
+    border-bottom-width: 3px;
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.control-desc {
+    font-size: 14px;
+    color: var(--frost);
+    white-space: normal;
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+}
+
+.modal-close-btn {
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background-color: var(--crimson);
+    border-width: 2px;
+    border-color: var(--gold);
+    color: #ffffff;
+    font-size: 17px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    transition-property: background-color, scale;
+    transition-duration: 0.15s;
+}
+
+.modal-close-btn:hover {
+    background-color: var(--crimson-hover);
+    scale: 1.02 1.02;
+}
+
+/* ---------- Smooth Transition Fade Curtain ---------- */
+
+.fade-curtain {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: #040814;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.45s;
+    transition-timing-function: ease-in-out;
+}
+
+.fade-curtain--active {
+    opacity: 1;
+}

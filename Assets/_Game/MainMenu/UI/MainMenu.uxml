@@ -1,0 +1,157 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="MainMenu.uss" />
+
+    <ui:VisualElement name="menu-root" class="menu-root" picking-mode="Ignore">
+
+        <!-- Left Column: Clean Festive Menu Card -->
+        <ui:VisualElement class="left-column" picking-mode="Ignore">
+            <ui:VisualElement name="menu-card" class="menu-card">
+
+                <!-- Pure CSS Festive Ribbon Bar -->
+                <ui:VisualElement class="festive-ribbon" picking-mode="Ignore">
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--red" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--gold" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--pine" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--snow" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--red" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--gold" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--pine" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--snow" />
+                </ui:VisualElement>
+
+                <!-- Game Title -->
+                <ui:VisualElement class="title-block" picking-mode="Ignore">
+                    <ui:Label text="CHRISTMAS" class="title-primary" />
+                    <ui:Label text="HEIST" class="title-secondary" />
+                </ui:VisualElement>
+
+                <!-- Pure CSS Golden Divider -->
+                <ui:VisualElement class="divider-row" picking-mode="Ignore">
+                    <ui:VisualElement class="divider-line" />
+                    <ui:VisualElement class="divider-diamond" />
+                    <ui:VisualElement class="divider-line" />
+                </ui:VisualElement>
+
+                <!-- Action Buttons -->
+                <ui:VisualElement class="button-stack">
+                    <ui:Button name="btn-start" class="menu-btn menu-btn--primary">
+                        <ui:VisualElement class="btn-left" picking-mode="Ignore">
+                            <ui:VisualElement class="btn-accent btn-accent--gold" picking-mode="Ignore" />
+                            <ui:Label text="ZACZNIJ GRĘ" class="btn-label btn-label--primary" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label text="ENTER" class="btn-hint" picking-mode="Ignore" />
+                    </ui:Button>
+
+                    <ui:Button name="btn-settings" class="menu-btn">
+                        <ui:VisualElement class="btn-left" picking-mode="Ignore">
+                            <ui:VisualElement class="btn-accent btn-accent--frost" picking-mode="Ignore" />
+                            <ui:Label text="USTAWIENIA" class="btn-label" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label text="S" class="btn-hint" picking-mode="Ignore" />
+                    </ui:Button>
+
+                    <ui:Button name="btn-howto" class="menu-btn menu-btn--pine">
+                        <ui:VisualElement class="btn-left" picking-mode="Ignore">
+                            <ui:VisualElement class="btn-accent btn-accent--pine" picking-mode="Ignore" />
+                            <ui:Label text="JAK GRAĆ" class="btn-label" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label text="H" class="btn-hint" picking-mode="Ignore" />
+                    </ui:Button>
+
+                    <ui:Button name="btn-quit" class="menu-btn menu-btn--ghost">
+                        <ui:VisualElement class="btn-left" picking-mode="Ignore">
+                            <ui:VisualElement class="btn-accent btn-accent--red" picking-mode="Ignore" />
+                            <ui:Label text="WYJDŹ Z GRY" class="btn-label btn-label--subtle" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label text="ESC" class="btn-hint" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Settings Modal -->
+        <ui:VisualElement name="settings-modal" class="modal-backdrop modal-backdrop--hidden">
+            <ui:VisualElement class="modal-card">
+                <ui:Label text="USTAWIENIA" class="modal-title" />
+                <ui:VisualElement class="modal-divider" />
+
+                <ui:VisualElement class="settings-list">
+                    <ui:VisualElement class="setting-row">
+                        <ui:Label text="Głośność muzyki" class="setting-label" />
+                        <ui:VisualElement class="setting-slider-group">
+                            <ui:Slider name="slider-music" low-value="0" high-value="100" value="60" class="setting-slider" />
+                            <ui:Label name="label-music-val" text="60%" class="setting-value" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="setting-row">
+                        <ui:Label text="Głośność efektów" class="setting-label" />
+                        <ui:VisualElement class="setting-slider-group">
+                            <ui:Slider name="slider-sfx" low-value="0" high-value="100" value="80" class="setting-slider" />
+                            <ui:Label name="label-sfx-val" text="80%" class="setting-value" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="setting-row">
+                        <ui:Label text="Muzyka w menu" class="setting-label" />
+                        <ui:Button name="btn-toggle-music" text="WŁĄCZONA" class="toggle-btn" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="setting-row">
+                        <ui:Label text="Pełny ekran" class="setting-label" />
+                        <ui:Button name="btn-toggle-fullscreen" text="WŁĄCZONY" class="toggle-btn" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="setting-row">
+                        <ui:Label text="Ruch kamery w menu" class="setting-label" />
+                        <ui:Button name="btn-toggle-parallax" text="WŁĄCZONY" class="toggle-btn" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:Button name="btn-close-settings" text="ZAPISZ I ZAMKNIJ" class="modal-close-btn" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- How-To-Play Modal -->
+        <ui:VisualElement name="howto-modal" class="modal-backdrop modal-backdrop--hidden">
+            <ui:VisualElement class="modal-card">
+                <ui:Label text="STEROWANIE" class="modal-title" />
+                <ui:VisualElement class="modal-divider" />
+
+                <ui:VisualElement class="controls-grid">
+                    <ui:VisualElement class="control-chip">
+                        <ui:Label text="WASD" class="keycap" />
+                        <ui:Label text="Poruszanie się" class="control-desc" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="control-chip">
+                        <ui:Label text="MYSZ" class="keycap" />
+                        <ui:Label text="Rozglądanie się" class="control-desc" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="control-chip">
+                        <ui:Label text="SHIFT" class="keycap" />
+                        <ui:Label text="Bieg (głośno)" class="control-desc" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="control-chip">
+                        <ui:Label text="C / CTRL" class="keycap" />
+                        <ui:Label text="Kucanie (cicho)" class="control-desc" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="control-chip">
+                        <ui:Label text="E" class="keycap" />
+                        <ui:Label text="Interakcja / schowek" class="control-desc" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="control-chip">
+                        <ui:Label text="ESC" class="keycap" />
+                        <ui:Label text="Pauza" class="control-desc" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:Button name="btn-close-howto" text="WRÓĆ DO MENU" class="modal-close-btn" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Fade Curtain for Scene Transition -->
+        <ui:VisualElement name="fade-curtain" class="fade-curtain" picking-mode="Ignore" />
+
+    </ui:VisualElement>
+</ui:UXML>
