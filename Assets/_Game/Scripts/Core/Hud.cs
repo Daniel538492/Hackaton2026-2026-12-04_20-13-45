@@ -154,24 +154,17 @@ namespace SantaHeist
                 GUI.Label(new Rect(0, h * 0.12f, w, 60 * s), "<color=#ff4040><b>UCIEKAJ!</b></color>", centerMid);
             }
 
-            // lista
-            var sb = new StringBuilder();
-            sb.AppendLine($"<b>{gm.House.houseName}</b>  ({gm.HouseIndex + 1}/{gm.HouseCount})");
-            foreach (var id in gm.House.shoppingList)
-            {
-                bool got = gm.IsStolen(id);
-                sb.AppendLine(got
-                    ? $"<color=#7CFC7C>[x] {ItemCatalog.NameOf(id)}</color>"
-                    : $"[  ] {ItemCatalog.NameOf(id)}");
-            }
-            int extras = 0;
-            foreach (var st in gm.Sack) if (!gm.IsOnList(st.itemId)) extras++;
-            if (extras > 0) sb.AppendLine($"<color=#aaaaaa>+ spoza listy: {extras}</color>");
+            // dyskretna podpowiedź zamiast starej listy w rogu (lista jest teraz fizycznym Listem do Mikołaja)
+            var vm = LetterViewModel.I;
+            string keyName = vm != null ? vm.toggleKey.ToString() : "Tab";
+            string hint = vm != null && vm.IsShown
+                ? $"<color=#ffd54a>[{keyName}] Schowaj list</color>"
+                : $"<b>[{keyName}]</b> Lista  ({gm.House.shoppingList.Count - gm.ListRemaining}/{gm.House.shoppingList.Count})";
             if (!gm.Delivered)
-                sb.AppendLine($"<color=#ffd54a>Prezenty do oddania: {gm.ToDeliver.Count}\n→ pod choinkę w salonie</color>");
-            var listRect = new Rect(20 * s, 20 * s, 380 * s, (60 + 34 * (gm.House.shoppingList.Count + 3)) * s);
-            Fill(listRect, Panel);
-            GUI.Label(Inset(listRect, 14 * s), sb.ToString(), text);
+                hint += $"\n<color=#ffd54a>Prezenty pod choinkę: {gm.ToDeliver.Count}</color>";
+            var hintRect = new Rect(20 * s, 20 * s, 270 * s, (!gm.Delivered ? 82f : 48f) * s);
+            Fill(hintRect, Panel);
+            GUI.Label(Inset(hintRect, 10 * s), hint, text);
 
             // czas
             string timeCol = gm.TimeLeft < 20f ? "#ff5050" : "#ffffff";
@@ -216,8 +209,8 @@ namespace SantaHeist
             if (Time.time - NoiseSystem.LastNoiseTime < 0.6f) status.Append("   <color=#ff8060><b>HAŁAS!</b></color>");
             GUI.Label(new Rect(20 * s, h - 60 * s, w * 0.6f, 40 * s), status.ToString(), text);
 
-            GUI.Label(new Rect(w * 0.45f, h - 46 * s, w * 0.55f - 20 * s, 30 * s),
-                "WASD ruch · Shift bieg (kondycja) · C kucanie · E akcja · Esc pauza", small);
+            GUI.Label(new Rect(w * 0.42f, h - 46 * s, w * 0.58f - 20 * s, 30 * s),
+                "WASD ruch · Shift bieg · C kucanie · E akcja · Tab list · Esc pauza", small);
         }
 
         // ------------------------------------------------------------------ pomocnicze
