@@ -8276,7 +8276,7 @@ MonoBehaviour:
   - Jewelry
   - Watch
   - Perfume
-  timeLimit: 80
+  timeLimit: 180
   hearingMultiplier: 1.25
   playerSpawn: {fileID: 5008966288209906235}
   giftZone: {fileID: 6077843160719491467}

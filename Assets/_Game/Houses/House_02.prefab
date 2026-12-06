@@ -11498,7 +11498,7 @@ MonoBehaviour:
   - Tablet
   - Jewelry
   - Sneakers
-  timeLimit: 110
+  timeLimit: 180
   hearingMultiplier: 1.1
   playerSpawn: {fileID: 6954843512204288101}
   giftZone: {fileID: 7711708101366123531}
