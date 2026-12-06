@@ -121,6 +121,75 @@
 }
 
 /* ============================================================================
+   1B. CHIMNEY SPAWN OVERLAY (EYELIDS BLINK + DUST HAZE + COUGH CAPTION)
+   ============================================================================ */
+
+.spawn-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+.spawn-dust-haze {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(38, 34, 30, 0.72);
+    opacity: 0;
+}
+
+.eyelid {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background-color: #020307;
+    height: 52%;
+}
+
+.eyelid--top {
+    top: 0;
+    border-bottom-width: 28px;
+    border-bottom-color: rgba(2, 3, 7, 0.55);
+}
+
+.eyelid--bottom {
+    bottom: 0;
+    border-top-width: 28px;
+    border-top-color: rgba(2, 3, 7, 0.55);
+}
+
+.spawn-caption-wrap {
+    position: absolute;
+    bottom: 72px;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+.spawn-caption-pill {
+    padding: 10px 26px;
+    border-radius: 12px;
+    background-color: rgba(9, 16, 33, 0.82);
+    border-width: 1.5px;
+    border-color: var(--gold-border);
+}
+
+.spawn-caption-text {
+    font-size: 22px;
+    color: var(--snow);
+    -unity-font-style: italic;
+    letter-spacing: 0.6px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    margin: 0;
+    padding: 0;
+}
+
+/* ============================================================================
    2. FULL-SCREEN PLAY OVERLAYS (CLOSET SLIT, ALARM FLASH, CHASE FRAME)
    ============================================================================ */
 

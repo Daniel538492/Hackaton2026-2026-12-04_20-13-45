@@ -22,6 +22,20 @@
         </ui:VisualElement>
 
         <!-- ===============================================================
+             1B. CHIMNEY SPAWN OVERLAY (EYELIDS + DUST HAZE + COUGH CAPTION)
+             =============================================================== -->
+        <ui:VisualElement name="layer-spawning" class="spawn-layer hidden" picking-mode="Ignore">
+            <ui:VisualElement name="spawn-dust-haze" class="spawn-dust-haze" picking-mode="Ignore" />
+            <ui:VisualElement name="eyelid-top" class="eyelid eyelid--top" picking-mode="Ignore" />
+            <ui:VisualElement name="eyelid-bottom" class="eyelid eyelid--bottom" picking-mode="Ignore" />
+            <ui:VisualElement name="spawn-caption-wrap" class="spawn-caption-wrap hidden" picking-mode="Ignore">
+                <ui:VisualElement class="spawn-caption-pill" picking-mode="Ignore">
+                    <ui:Label name="spawn-caption-text" text="" class="spawn-caption-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ===============================================================
              2. ACTIVE GAMEPLAY HUD
              =============================================================== -->
         <ui:VisualElement name="layer-playing" class="playing-layer hidden" picking-mode="Ignore">

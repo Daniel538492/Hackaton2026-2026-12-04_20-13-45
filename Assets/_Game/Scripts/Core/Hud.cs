@@ -18,6 +18,7 @@ namespace SantaHeist
 
         // Warstwy i modale
         VisualElement layerCutscene;
+        VisualElement layerSpawning;
         VisualElement layerPlaying;
         VisualElement modalIntro;
         VisualElement modalPause;
@@ -28,6 +29,13 @@ namespace SantaHeist
         // Cutscene
         Label cutsceneSubtitle;
         VisualElement cutsceneFade;
+
+        // Spawning (powieki + mgiełka kurzu + napis kaszlu)
+        VisualElement spawnDustHaze;
+        VisualElement eyelidTop;
+        VisualElement eyelidBottom;
+        VisualElement spawnCaptionWrap;
+        Label spawnCaptionText;
 
         // Playing: kryjówka, alarm, pościg
         VisualElement closetSlit;
@@ -146,6 +154,7 @@ namespace SantaHeist
 
             // Warstwy
             layerCutscene = root.Q<VisualElement>("layer-cutscene");
+            layerSpawning = root.Q<VisualElement>("layer-spawning");
             layerPlaying = root.Q<VisualElement>("layer-playing");
             modalIntro = root.Q<VisualElement>("modal-intro");
             modalPause = root.Q<VisualElement>("modal-pause");
@@ -156,6 +165,13 @@ namespace SantaHeist
             // Cutscene
             cutsceneSubtitle = root.Q<Label>("cutscene-subtitle");
             cutsceneFade = root.Q<VisualElement>("cutscene-fade");
+
+            // Spawning
+            spawnDustHaze = root.Q<VisualElement>("spawn-dust-haze");
+            eyelidTop = root.Q<VisualElement>("eyelid-top");
+            eyelidBottom = root.Q<VisualElement>("eyelid-bottom");
+            spawnCaptionWrap = root.Q<VisualElement>("spawn-caption-wrap");
+            spawnCaptionText = root.Q<Label>("spawn-caption-text");
 
             // Playing overlays
             closetSlit = root.Q<VisualElement>("closet-slit");
@@ -263,11 +279,13 @@ namespace SantaHeist
 
             bool isCutscene = gm.State == GameState.Cutscene;
             bool isIntro = gm.State == GameState.Intro || gm.State == GameState.Title;
+            bool isSpawning = gm.State == GameState.Spawning;
             bool isPlaying = gm.State == GameState.Playing;
             bool isHouseDone = gm.State == GameState.HouseDone;
             bool isEnd = gm.State == GameState.GameOver || gm.State == GameState.Victory;
 
             SetVisible(layerCutscene, isCutscene);
+            SetVisible(layerSpawning, isSpawning);
             SetVisible(layerPlaying, isPlaying);
             SetVisible(modalIntro, isIntro);
             SetVisible(modalPause, isPlaying && gm.Paused);
@@ -276,6 +294,7 @@ namespace SantaHeist
 
             if (isCutscene) UpdateCutscene(gm);
             else if (isIntro) UpdateIntro(gm);
+            else if (isSpawning) UpdateSpawning(gm);
             else if (isPlaying) UpdatePlaying(gm);
             else if (isHouseDone) UpdateHouseDone(gm);
             else if (isEnd) UpdateEnd(gm);
@@ -298,6 +317,38 @@ namespace SantaHeist
                 SetVisible(cutsceneFade, showFade);
                 if (showFade) cutsceneFade.style.opacity = Mathf.Clamp01(c.FadeAlpha);
             }
+        }
+
+        // =====================================================================
+        // CHIMNEY SPAWN OVERLAY (OTWIERANIE OCZU + KURZ + KASZEL)
+        // =====================================================================
+
+        void UpdateSpawning(GameManager gm)
+        {
+            var anim = gm.SpawnAnim;
+            if (anim == null) return;
+
+            float closure = Mathf.Clamp01(anim.EyelidClosure);
+            bool showLids = closure > 0.002f;
+            SetVisible(eyelidTop, showLids);
+            SetVisible(eyelidBottom, showLids);
+            if (showLids)
+            {
+                var h = Length.Percent(closure * 52f);
+                eyelidTop.style.height = h;
+                eyelidBottom.style.height = h;
+            }
+
+            if (spawnDustHaze != null)
+            {
+                bool showHaze = anim.DustHaze > 0.004f;
+                SetVisible(spawnDustHaze, showHaze);
+                if (showHaze) spawnDustHaze.style.opacity = Mathf.Clamp01(anim.DustHaze);
+            }
+
+            bool hasCap = !string.IsNullOrEmpty(anim.Caption);
+            SetVisible(spawnCaptionWrap, hasCap);
+            if (hasCap) spawnCaptionText.text = anim.Caption;
         }
 
         // =====================================================================

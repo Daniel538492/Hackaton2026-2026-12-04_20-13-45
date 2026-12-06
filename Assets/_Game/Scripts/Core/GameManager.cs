@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace SantaHeist
 {
-    public enum GameState { Cutscene, Title, Intro, Playing, HouseDone, GameOver, Victory }
+    public enum GameState { Cutscene, Title, Intro, Spawning, Playing, HouseDone, GameOver, Victory }
 
     /// Pętla gry: wczytuje kolejne domy, liczy czas i punkty, trzyma worek i prezenty do oddania.
     public class GameManager : MonoBehaviour
@@ -40,6 +40,7 @@ namespace SantaHeist
         public string EndReason { get; private set; }
         public float AlarmFlash { get; private set; }
         public OpeningCutscene Cutscene { get; private set; }
+        public ChimneySpawnAnimation SpawnAnim { get; private set; }
 
         bool openingPlayed;
 
@@ -87,6 +88,12 @@ namespace SantaHeist
                 Destroy(Cutscene);
                 Cutscene = null;
             }
+            if (SpawnAnim != null)
+            {
+                SpawnAnim.Skip();
+                Destroy(SpawnAnim);
+                SpawnAnim = null;
+            }
             Time.timeScale = 1f;
             Paused = false;
             TotalScore = 0;
@@ -104,7 +111,7 @@ namespace SantaHeist
             }
             else
             {
-                BeginIntro();
+                BeginSpawning();
             }
         }
 
@@ -117,7 +124,7 @@ namespace SantaHeist
 
         public void ConfirmIntroNow()
         {
-            if (State == GameState.Intro) StartPlaying();
+            if (State == GameState.Intro) BeginSpawning();
         }
 
         public void ContinueFromHouseDone()
@@ -127,7 +134,7 @@ namespace SantaHeist
             else
             {
                 LoadHouse(HouseIndex + 1);
-                BeginIntro();
+                BeginSpawning();
             }
         }
 
@@ -149,7 +156,13 @@ namespace SantaHeist
                 Destroy(Cutscene);
                 Cutscene = null;
             }
-            BeginIntro();
+            if (SpawnAnim != null)
+            {
+                SpawnAnim.Skip();
+                Destroy(SpawnAnim);
+                SpawnAnim = null;
+            }
+            BeginSpawning();
         }
 
         void Update()
@@ -172,12 +185,19 @@ namespace SantaHeist
             switch (State)
             {
                 case GameState.Title:
-                    if (confirm) BeginIntro();
+                    if (confirm) BeginSpawning();
                     break;
 
                 case GameState.Intro:
                     IntroLeft -= Time.deltaTime;
-                    if (IntroLeft <= 0f || confirm) StartPlaying();
+                    if (IntroLeft <= 0f || confirm) BeginSpawning();
+                    break;
+
+                case GameState.Spawning:
+                    bool skipSpawn = SpawnAnim != null && SpawnAnim.Elapsed > 0.45f &&
+                                     (confirm || kb.escapeKey.wasPressedThisFrame);
+                    if (SpawnAnim == null || SpawnAnim.IsFinished || skipSpawn)
+                        EndSpawning();
                     break;
 
                 case GameState.Playing:
@@ -202,7 +222,7 @@ namespace SantaHeist
                         else
                         {
                             LoadHouse(HouseIndex + 1);
-                            BeginIntro();
+                            BeginSpawning();
                         }
                     }
                     break;
@@ -249,6 +269,32 @@ namespace SantaHeist
             IntroLeft = introDuration;
             player.ControlEnabled = false;
             SetCursor(false);
+        }
+
+        void BeginSpawning()
+        {
+            if (SpawnAnim != null)
+            {
+                SpawnAnim.Skip();
+                Destroy(SpawnAnim);
+                SpawnAnim = null;
+            }
+            State = GameState.Spawning;
+            player.ControlEnabled = false;
+            SetCursor(true);
+            SpawnAnim = gameObject.AddComponent<ChimneySpawnAnimation>();
+            SpawnAnim.Begin(player);
+        }
+
+        void EndSpawning()
+        {
+            if (SpawnAnim != null)
+            {
+                SpawnAnim.Skip();
+                Destroy(SpawnAnim);
+                SpawnAnim = null;
+            }
+            StartPlaying();
         }
 
         void StartPlaying()

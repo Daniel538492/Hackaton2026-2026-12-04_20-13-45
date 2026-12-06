@@ -179,10 +179,9 @@ namespace SantaHeist
             swayPivot.SetParent(vmRoot, false);
 
             // Materiały URP/Lit z własną emisją (czytelne w ciemnych pokojach bez oświetlania ścian domu)
-            // kolory stonowane do palety domu (ciepła, przygaszona czerwień jak dekoracje, futro kremowe zamiast bieli)
-            var mCoat = MakeMat(Tone(new Color(0.62f, 0.11f, 0.11f)), 0.18f, 0f, new Color(0.30f, 0.04f, 0.05f));
-            var mFur = MakeMat(Tone(new Color(0.86f, 0.83f, 0.78f)), 0.08f, 0f, new Color(0.38f, 0.37f, 0.35f));
-            var mMitten = MakeMat(new Color(0.08f, 0.08f, 0.10f), 0.38f, 0.05f, new Color(0.04f, 0.04f, 0.05f));
+            var mCoat = MakeMat(Tone(new Color(0.64f, 0.10f, 0.11f)), 0.18f, 0f, new Color(0.30f, 0.04f, 0.05f));
+            var mFur = MakeMat(Tone(new Color(0.92f, 0.90f, 0.86f)), 0.08f, 0f, new Color(0.40f, 0.39f, 0.37f));
+            var mGlove = MakeMat(new Color(0.08f, 0.08f, 0.10f), 0.42f, 0.08f, new Color(0.04f, 0.04f, 0.05f));
 
             // Kartka papieru: lekko pożółkły papier z _EmissionMap = paperTex (tekstura pergaminu i ramka są ostre nawet w pełnej ciemności!)
             var paperTex = CreateParchmentTexture();
@@ -191,16 +190,15 @@ namespace SantaHeist
             mPaper.SetTexture("_MainTex", paperTex);
             mPaper.SetTexture("_EmissionMap", paperTex);
 
-            // Fizyczna kartka (0.245 m × 0.315 m)
+            // Fizyczna kartka (0.245 m × 0.315 m, X: ±0.1225, Y: ±0.1575, Z: -0.002..+0.002)
             var paper = Part(PrimitiveType.Cube, "LetterSheet", swayPivot, Vector3.zero, new Vector3(0.245f, 0.315f, 0.004f), mPaper);
-            // Lekkie załamanie/zagięcie rogu (mały detal)
             var sealMat = MakeMat(Tone(new Color(0.66f, 0.10f, 0.09f)), 0.45f, 0f, new Color(0.12f, 0.01f, 0.01f));
             Part(PrimitiveType.Cylinder, "WaxSeal", swayPivot, new Vector3(0.088f, 0.122f, -0.003f), new Vector3(0.024f, 0.0022f, 0.024f), sealMat)
                 .localRotation = Quaternion.Euler(90f, 0f, 0f);
 
-            // Ręce Mikołaja trzymające list z obu stron (spójna hierarchia: Rękaw -> Mankiet -> Dłoń -> Kciuk i palce)
-            BuildSantaArm("LeftArm", swayPivot, -1f, mCoat, mFur, mMitten);
-            BuildSantaArm("RightArm", swayPivot, +1f, mCoat, mFur, mMitten);
+            // Gładkie, jednoczęściowe ramiona i rękawice Mikołaja (ciągłe meshe loftowane po krzywych Béziera — zero kulek, zero przerw, zero przenikania!)
+            BuildSantaArm("LeftArm", swayPivot, -1f, mCoat, mFur, mGlove);
+            BuildSantaArm("RightArm", swayPivot, +1f, mCoat, mFur, mGlove);
 
             // World Space Canvas na przedniej stronie kartki (+2.5 mm od powierzchni, zero Z-fighting!)
             BuildWorldSpaceCanvas(swayPivot, paper);
@@ -210,49 +208,206 @@ namespace SantaHeist
             vmRoot.gameObject.SetActive(false);
         }
 
-        void BuildSantaArm(string name, Transform parent, float side, Material mCoat, Material mFur, Material mMitten)
+        void BuildSantaArm(string name, Transform parent, float side, Material mCoat, Material mFur, Material mGlove)
         {
-            // Jedna spójna oś przedramienia (+Y = w górę ku dłoni), bez niejednorodnej skali na rodzicach (zero rozjeżdżania!)
-            var armRoot = new GameObject(name).transform;
-            armRoot.SetParent(parent, false);
-            armRoot.localPosition = new Vector3(side * 0.146f, -0.098f, 0.012f);
-            armRoot.localRotation = Quaternion.Euler(26f, side * -8f, side * 24f);
+            var armGroup = new GameObject(name).transform;
+            armGroup.SetParent(parent, false);
 
-            // 1. Czerwony rękaw (masywny, gruby rękaw zimowego płaszcza wychodzący z dolnego rogu ekranu)
-            var sleevePivot = new GameObject("Sleeve").transform;
-            sleevePivot.SetParent(armRoot, false);
-            sleevePivot.localPosition = new Vector3(0f, -0.145f, 0f);
-            Part(PrimitiveType.Capsule, "SleeveMesh", sleevePivot, Vector3.zero, new Vector3(0.104f, 0.175f, 0.104f), mCoat);
+            Vector3 P(float x, float y, float z) => new Vector3(side * x, y, z);
 
-            // 2. Biały puszysty mankiet (dziecko rękawa, wyraźnie nachodzi na koniec rękawa i początek rękawicy — zero szczelin!)
-            var cuffPivot = new GameObject("FurCuff").transform;
-            cuffPivot.SetParent(sleevePivot, false);
-            cuffPivot.localPosition = new Vector3(0f, 0.138f, 0f);
-            Part(PrimitiveType.Cylinder, "FurCuffMesh", cuffPivot, Vector3.zero, new Vector3(0.118f, 0.036f, 0.118f), mFur);
-            // Lekkie zaokrąglone wykończenie futerka na krawędzi mankietu
-            Part(PrimitiveType.Sphere, "FurFluff", cuffPivot, new Vector3(0f, 0.018f, 0f), new Vector3(0.116f, 0.044f, 0.116f), mFur);
+            // 1. Gładki, lekko wygięty rękaw czerwonego płaszcza (1 ciągły mesh bez przerw)
+            var sleeveMesh = CreateLoftedMesh("SleeveMesh_" + name,
+                P(0.285f, -0.340f, -0.020f),
+                P(0.245f, -0.245f,  0.015f),
+                P(0.205f, -0.165f,  0.036f),
+                P(0.175f, -0.112f,  0.044f),
+                rings: 14, segs: 24, capStart: false, capEnd: false,
+                radiusFn: (t, ang) =>
+                {
+                    float fold = 1f + 0.022f * Mathf.Sin(t * 14f + ang * 2f);
+                    return new Vector2((0.054f - 0.011f * t) * fold, (0.048f - 0.010f * t) * fold);
+                });
+            MeshPart("Sleeve", armGroup, sleeveMesh, mCoat);
 
-            // 3. Czerwona zimowa rękawica Świętego Mikołaja (dziecko mankietu, zaczyna się wewnątrz białego futerka!)
-            var mittenPivot = new GameObject("Mitten").transform;
-            mittenPivot.SetParent(cuffPivot, false);
-            mittenPivot.localPosition = new Vector3(side * -0.008f, 0.042f, 0.004f);
-            mittenPivot.localRotation = Quaternion.Euler(-14f, side * 6f, side * -10f);
-            Part(PrimitiveType.Cylinder, "MittenFurTrim", mittenPivot, new Vector3(0f, -0.018f, 0.004f), new Vector3(0.086f, 0.014f, 0.072f), mFur);
-            Part(PrimitiveType.Sphere, "PalmMesh", mittenPivot, new Vector3(0f, 0.014f, 0.008f), new Vector3(0.078f, 0.088f, 0.060f), mMitten);
+            // 2. Puszysty biały mankiet futerkowy (1 ciągły, miękko wybrzuszony mesh otulający koniec rękawa)
+            var cuffMesh = CreateLoftedMesh("FurCuffMesh_" + name,
+                P(0.184f, -0.126f, 0.042f),
+                P(0.176f, -0.114f, 0.043f),
+                P(0.168f, -0.102f, 0.042f),
+                P(0.160f, -0.090f, 0.039f),
+                rings: 14, segs: 24, capStart: true, capEnd: true,
+                radiusFn: (t, ang) =>
+                {
+                    float bell = 0.72f + 0.42f * Mathf.Sin(t * Mathf.PI);
+                    float fluff = 1f + 0.045f * Mathf.Sin(ang * 7f + t * 4f) + 0.03f * Mathf.Cos(ang * 11f - t * 3f);
+                    return new Vector2(0.048f * bell * fluff, 0.038f * bell * fluff);
+                });
+            MeshPart("FurCuff", armGroup, cuffMesh, mFur);
 
-            // 4a. Palce rękawicy podtrzymujące tylną stronę kartki (z tyłu za kartką)
-            var fingersPivot = new GameObject("Fingers").transform;
-            fingersPivot.SetParent(mittenPivot, false);
-            fingersPivot.localPosition = new Vector3(side * -0.022f, 0.028f, 0.022f);
-            fingersPivot.localRotation = Quaternion.Euler(0f, 0f, side * 18f);
-            Part(PrimitiveType.Capsule, "FingersMesh", fingersPivot, Vector3.zero, new Vector3(0.052f, 0.042f, 0.030f), mMitten);
+            // 3. Jednoczęściowa, gładko wyprofilowana czarna rękawica (wyrasta ze środka mankietu i podtrzymuje tył kartki: Z >= +0.010)
+            var gloveMesh = CreateLoftedMesh("GloveMesh_" + name,
+                P(0.164f, -0.096f, 0.039f),
+                P(0.151f, -0.078f, 0.031f),
+                P(0.135f, -0.058f, 0.022f),
+                P(0.102f, -0.046f, 0.017f),
+                rings: 18, segs: 24, capStart: false, capEnd: true,
+                radiusFn: (t, ang) =>
+                {
+                    float rx = t < 0.25f
+                        ? Mathf.Lerp(0.028f, 0.036f, t / 0.25f)
+                        : t < 0.78f
+                            ? Mathf.Lerp(0.036f, 0.032f, (t - 0.25f) / 0.53f)
+                            : 0.032f * Mathf.Cos(((t - 0.78f) / 0.22f) * Mathf.PI * 0.48f);
 
-            // 4b. Gruby zimowy kciuk (dziecko dłoni, łapie wyłącznie sam brzeg kartki poniżej listy — nie zasłania tekstu!)
-            var thumbPivot = new GameObject("Thumb").transform;
-            thumbPivot.SetParent(mittenPivot, false);
-            thumbPivot.localPosition = new Vector3(side * -0.026f, 0.026f, -0.018f);
-            thumbPivot.localRotation = Quaternion.Euler(6f, side * -10f, side * 44f);
-            Part(PrimitiveType.Capsule, "ThumbMesh", thumbPivot, Vector3.zero, new Vector3(0.032f, 0.036f, 0.026f), mMitten);
+                    float rz = t < 0.25f
+                        ? Mathf.Lerp(0.022f, 0.014f, t / 0.25f)
+                        : t < 0.78f
+                            ? Mathf.Lerp(0.014f, 0.011f, (t - 0.25f) / 0.53f)
+                            : 0.011f * Mathf.Cos(((t - 0.78f) / 0.22f) * Mathf.PI * 0.48f);
+
+                    return new Vector2(rx, rz);
+                });
+            MeshPart("Glove", armGroup, gloveMesh, mGlove);
+
+            // 4. Gładki, zaokrąglony kciuk rękawicy (półkulista, miękka opuszka bez ostrego szpica)
+            var thumbMesh = CreateLoftedMesh("ThumbMesh_" + name,
+                P(0.148f, -0.078f,  0.025f),
+                P(0.153f, -0.067f,  0.002f),
+                P(0.145f, -0.056f, -0.0155f),
+                P(0.113f, -0.050f, -0.0148f),
+                rings: 24, segs: 20, capStart: false, capEnd: true,
+                radiusFn: (t, ang) =>
+                {
+                    // Półkuliste, tępe zaokrąglenie samej końcówki (od t = 0.86 do 1.0)
+                    float dome = 1f;
+                    if (t > 0.86f)
+                    {
+                        float u = Mathf.Clamp01((t - 0.86f) / 0.14f);
+                        dome = Mathf.Sqrt(Mathf.Max(0.02f, 1f - u * u));
+                    }
+                    float rx = (0.0155f - 0.0010f * t) * dome;
+                    float rz = (0.0112f - 0.0028f * t) * dome;
+                    return new Vector2(rx, rz);
+                });
+            MeshPart("Thumb", armGroup, thumbMesh, mGlove);
+        }
+
+        Transform MeshPart(string name, Transform parent, Mesh mesh, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return go.transform;
+        }
+
+        Mesh CreateLoftedMesh(string meshName, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3,
+            int rings, int segs, bool capStart, bool capEnd, System.Func<float, float, Vector2> radiusFn)
+        {
+            int ringVerts = segs + 1;
+            var verts = new List<Vector3>((rings + 1) * ringVerts + 2);
+            var uvs = new List<Vector2>((rings + 1) * ringVerts + 2);
+            var tris = new List<int>(rings * segs * 6 + segs * 6);
+
+            Vector3 prevTan = BezierTan(p0, p1, p2, p3, 0f);
+            Vector3 refAxis = Mathf.Abs(Vector3.Dot(prevTan, Vector3.forward)) > 0.90f ? Vector3.up : Vector3.forward;
+            Vector3 b1 = Vector3.Cross(prevTan, refAxis).normalized;
+            Vector3 b2 = Vector3.Cross(b1, prevTan).normalized;
+
+            for (int r = 0; r <= rings; r++)
+            {
+                float t = r / (float)rings;
+                Vector3 center = Bezier(p0, p1, p2, p3, t);
+                Vector3 tan = BezierTan(p0, p1, p2, p3, t);
+
+                // Parallel transport (brak skręcania siatki wzdłuż krzywej)
+                if (r > 0)
+                {
+                    Quaternion rot = Quaternion.FromToRotation(prevTan, tan);
+                    b1 = (rot * b1);
+                    b1 = (b1 - tan * Vector3.Dot(b1, tan)).normalized;
+                    b2 = Vector3.Cross(b1, tan).normalized;
+                    prevTan = tan;
+                }
+
+                for (int s = 0; s <= segs; s++)
+                {
+                    float u = s / (float)segs;
+                    float ang = u * Mathf.PI * 2f;
+                    Vector2 rad = radiusFn(t, ang);
+                    Vector3 pos = center + b1 * (Mathf.Cos(ang) * rad.x) + b2 * (Mathf.Sin(ang) * rad.y);
+                    verts.Add(pos);
+                    uvs.Add(new Vector2(u, t));
+                }
+            }
+
+            for (int r = 0; r < rings; r++)
+            {
+                int rowA = r * ringVerts;
+                int rowB = (r + 1) * ringVerts;
+                for (int s = 0; s < segs; s++)
+                {
+                    int a = rowA + s;
+                    int b = rowA + s + 1;
+                    int c = rowB + s;
+                    int d = rowB + s + 1;
+                    // Zgodny z ruchem wskazówek zegara patrząc z zewnątrz (normalne na zewnątrz)
+                    tris.Add(a); tris.Add(c); tris.Add(d);
+                    tris.Add(a); tris.Add(d); tris.Add(b);
+                }
+            }
+
+            if (capStart)
+            {
+                int centerIdx = verts.Count;
+                verts.Add(p0);
+                uvs.Add(new Vector2(0.5f, 0f));
+                for (int s = 0; s < segs; s++)
+                {
+                    tris.Add(centerIdx);
+                    tris.Add(s);
+                    tris.Add(s + 1);
+                }
+            }
+
+            if (capEnd)
+            {
+                int centerIdx = verts.Count;
+                verts.Add(p3 + BezierTan(p0, p1, p2, p3, 1f) * 0.0006f);
+                uvs.Add(new Vector2(0.5f, 1f));
+                int lastRow = rings * ringVerts;
+                for (int s = 0; s < segs; s++)
+                {
+                    tris.Add(centerIdx);
+                    tris.Add(lastRow + s + 1);
+                    tris.Add(lastRow + s);
+                }
+            }
+
+            var mesh = new Mesh { name = meshName };
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            createdAssets.Add(mesh);
+            return mesh;
+        }
+
+        static Vector3 Bezier(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
+        {
+            float u = 1f - t;
+            return u * u * u * p0 + 3f * u * u * t * p1 + 3f * u * t * t * p2 + t * t * t * p3;
+        }
+
+        static Vector3 BezierTan(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
+        {
+            float u = 1f - t;
+            Vector3 d = 3f * u * u * (p1 - p0) + 6f * u * t * (p2 - p1) + 3f * t * t * (p3 - p2);
+            return d.sqrMagnitude > 1e-8f ? d.normalized : Vector3.up;
         }
 
         void BuildWorldSpaceCanvas(Transform parent, Transform paper)
@@ -334,13 +489,16 @@ namespace SantaHeist
             if (!canUse)
             {
                 isOpen = false;
+                if (!playing) pullProgress = 0f;
             }
             else
             {
                 if (enteredPlaying && startOpen && inputMode == LetterInputMode.Toggle)
                 {
                     isOpen = true;
-                    pullProgress = 1f;
+                    pullProgress = 0f;
+                    ApplyTransform(0f, 0f);
+                    PlayRustle();
                 }
 
                 if (inputMode == LetterInputMode.Toggle)
