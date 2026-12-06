@@ -6,7 +6,8 @@ namespace SantaHeist
 {
     /// Losuje przy każdym załadowaniu domu:
     /// 1) Nową listę prezentów (shoppingList) z 32-elementowego katalogu (oryginalne + Wooden Toy Pack + własne prezenty 3D).
-    /// 2) Nowe, losowe rozmieszczenie przedmiotów na istniejących oraz dodatkowych powierzchniach mebli w całym domu.
+    /// 2) Nowe, losowe rozmieszczenie: WSZYSTKIE przedmioty z listy zawsze leżą w domu (każdy w osobnym, dostępnym miejscu),
+    ///    a do tego kilka dodatkowych przedmiotów spoza listy.
     public static class GiftRandomizer
     {
         struct SpawnSpot
@@ -17,6 +18,11 @@ namespace SantaHeist
 
         static readonly Dictionary<string, Material> MatCache = new Dictionary<string, Material>();
 
+        /// Minimalny odstęp między dwoma przedmiotami – żeby mały przedmiot nie schował się w większym.
+        const float MinGiftSpacing = 0.5f;
+        /// Ile dodatkowych (spoza listy) przedmiotów rozłożyć w domu.
+        const int ExtraGiftCount = 8;
+
         public static void RandomizeHouse(HouseSetup house, Transform houseRoot)
         {
             if (house == null || houseRoot == null) return;
@@ -24,84 +30,176 @@ namespace SantaHeist
             var catalog = Resources.Load<GiftCatalogAssets>("GiftCatalogAssets");
             var rng = new System.Random(System.Guid.NewGuid().GetHashCode());
 
-            // 1. Zbierz bazowe, zweryfikowane miejsca z istniejących przedmiotów Stealable w domu
+            // 1. Miejsca po przedmiotach postawionych ręcznie w domu (pewne, sprawdzone).
+            //    Duplikaty (kilka przedmiotów w jednym punkcie) są pomijane, a miejsca tuż przy domownikach
+            //    trafiają tylko do puli zapasowej – nigdy nie dostanie ich przedmiot z listy.
             var residents = houseRoot.GetComponentsInChildren<Resident>(true);
             var baseSpots = new List<SpawnSpot>();
             var fallbackSpots = new List<SpawnSpot>();
             var oldStealables = houseRoot.GetComponentsInChildren<Stealable>(true);
+            var spots = new List<SpawnSpot>();
             for (int i = 0; i < oldStealables.Length; i++)
             {
                 var st = oldStealables[i];
                 if (st == null) continue;
-                var spot = new SpawnSpot
-                {
-                    pos = st.transform.position,
-                    yaw = st.transform.eulerAngles.y
-                };
-                if (IsNearResident(spot.pos, residents, 0.90f))
-                    fallbackSpots.Add(spot);
-                else
-                    baseSpots.Add(spot);
+                var spot = new SpawnSpot { pos = st.transform.position, yaw = st.transform.eulerAngles.y };
                 st.gameObject.SetActive(false);
                 Object.Destroy(st.gameObject);
+                spots.Add(spot);
+            }
+            Physics.SyncTransforms();
+            var blocked = CollectBlockedVolumes(houseRoot);
+            foreach (var spot in spots)
+            {
+                if (!IsSpotOpen(spot.pos, blocked)) continue; // np. w środku szafy
+                if (TooClose(spot.pos, baseSpots) || TooClose(spot.pos, fallbackSpots)) continue;
+                if (IsNearResident(spot.pos, residents, 0.90f)) fallbackSpots.Add(spot);
+                else baseSpots.Add(spot);
             }
 
-            // 2. Dodaj dodatkowe losowe miejsca na niskich, dostępnych meblach w domu (tylko na wysokości wzroku/rąk)
+            // 2. Dodatkowe miejsca na niskich meblach (blaty, biurka, szafki nocne…)
             var extraSpots = new List<SpawnSpot>();
-            CollectExtraFurnitureSpots(house, houseRoot, baseSpots, extraSpots, residents, rng);
+            CollectExtraFurnitureSpots(house, houseRoot, baseSpots, extraSpots, residents, blocked, rng);
 
-            int totalAvailable = baseSpots.Count + extraSpots.Count + fallbackSpots.Count;
-            if (totalAvailable == 0) return;
-
-            // 3. Wylosuj nową listę prezentów (shoppingList) z wszystkich 32 pozycji ItemCatalog
-            int desiredListCount = house.shoppingList != null && house.shoppingList.Count > 0
-                ? house.shoppingList.Count
-                : 4;
-            desiredListCount = Mathf.Clamp(desiredListCount, 3, Mathf.Min(6, totalAvailable));
+            // 3. Nowa lista prezentów z katalogu
+            int listCount = house.shoppingList != null && house.shoppingList.Count > 0 ? house.shoppingList.Count : 4;
+            listCount = Mathf.Clamp(listCount, 3, 6);
 
             var pool = new List<string>(ItemCatalog.Ids);
             Shuffle(pool, rng);
-
             house.shoppingList.Clear();
-            for (int i = 0; i < desiredListCount; i++)
-                house.shoppingList.Add(pool[i]);
+            for (int i = 0; i < listCount; i++) house.shoppingList.Add(pool[i]);
 
-            // 4. Najpierw rozstaw WSZYSTKIE przedmioty z listy na pewnych, zweryfikowanych miejscach bazowych!
-            // Dzięki temu żaden przedmiot z listy nie wyląduje w niedostępnym miejscu ani w ciele śpiącego domownika.
+            var itemsGroup = new GameObject("RandomizedGifts").transform;
+            itemsGroup.SetParent(houseRoot, true);
+            var used = new List<SpawnSpot>();
+
             Shuffle(baseSpots, rng);
             Shuffle(extraSpots, rng);
             Shuffle(fallbackSpots, rng);
 
-            var orderedSpots = new List<SpawnSpot>(totalAvailable);
-            orderedSpots.AddRange(baseSpots);
-            orderedSpots.AddRange(extraSpots);
-            orderedSpots.AddRange(fallbackSpots);
-
-            int totalToSpawn = Mathf.Min(orderedSpots.Count, Mathf.Min(pool.Count, desiredListCount + 9));
-            var itemsGroup = new GameObject("RandomizedGifts").transform;
-            itemsGroup.SetParent(houseRoot, true);
-
-            var spawnedIds = new HashSet<string>();
-            for (int i = 0; i < totalToSpawn; i++)
-            {
-                string id = pool[i];
-                var spot = orderedSpots[i];
-                float yaw = spot.yaw + (float)(rng.NextDouble() * 50.0 - 25.0);
-                SpawnGift(id, spot.pos, yaw, itemsGroup, catalog);
-                spawnedIds.Add(id);
-            }
-
-            // 5. Twarda weryfikacja: każdy przedmiot z house.shoppingList MUSI istnieć jako aktywny Stealable z colliderem
+            // 4. CAŁA lista zawsze leży w domu: najpierw miejsca bazowe, potem blaty mebli,
+            //    a gdy zabraknie – podłoga obok już zajętych miejsc (zawsze w zasięgu gracza).
+            var safeSpots = new List<SpawnSpot>(baseSpots);
+            safeSpots.AddRange(extraSpots);
+            int next = 0;
             for (int i = 0; i < house.shoppingList.Count; i++)
             {
-                string reqId = house.shoppingList[i];
-                if (spawnedIds.Contains(reqId)) continue;
-                Vector3 safePos = orderedSpots.Count > 0
-                    ? orderedSpots[i % orderedSpots.Count].pos + new Vector3(0.25f, 0f, 0.25f)
-                    : (house.playerSpawn != null ? house.playerSpawn.position + house.playerSpawn.forward * 1.4f : Vector3.zero);
-                SpawnGift(reqId, safePos, 0f, itemsGroup, catalog);
-                spawnedIds.Add(reqId);
+                if (!TakeSpot(safeSpots, ref next, used, out var spot)
+                    && !FloorSpot(house, used.Count > 0 ? used : baseSpots, used, residents, blocked, rng, out spot))
+                {
+                    Vector3 p = house.playerSpawn != null
+                        ? house.playerSpawn.position + house.playerSpawn.forward * (1.4f + 0.5f * i)
+                        : Vector3.right * i * MinGiftSpacing;
+                    spot = new SpawnSpot { pos = p, yaw = 0f };
+                    Debug.LogWarning($"[GiftRandomizer] Brak miejsca dla '{house.shoppingList[i]}' – kładę przy wejściu.");
+                }
+                used.Add(spot);
+                SpawnGift(house.shoppingList[i], spot.pos, spot.yaw + RandomYaw(rng), itemsGroup, catalog);
             }
+
+            // 5. Dodatkowe przedmioty (spoza listy) na pozostałych miejscach
+            var extraPlaces = new List<SpawnSpot>();
+            for (int i = next; i < safeSpots.Count; i++) extraPlaces.Add(safeSpots[i]);
+            extraPlaces.AddRange(fallbackSpots);
+            int extraNext = 0;
+            for (int i = listCount, placed = 0; i < pool.Count && placed < ExtraGiftCount; i++)
+            {
+                if (!TakeSpot(extraPlaces, ref extraNext, used, out var spot)) break;
+                used.Add(spot);
+                SpawnGift(pool[i], spot.pos, spot.yaw + RandomYaw(rng), itemsGroup, catalog);
+                placed++;
+            }
+        }
+
+        static float RandomYaw(System.Random rng) => (float)(rng.NextDouble() * 50.0 - 25.0);
+
+        static bool TooClose(Vector3 p, List<SpawnSpot> spots)
+        {
+            for (int i = 0; i < spots.Count; i++)
+                if (Vector3.Distance(spots[i].pos, p) < MinGiftSpacing) return true;
+            return false;
+        }
+
+        /// Następne wolne miejsce z listy (pomija te zbyt blisko już zajętych).
+        static bool TakeSpot(List<SpawnSpot> spots, ref int next, List<SpawnSpot> used, out SpawnSpot spot)
+        {
+            while (next < spots.Count)
+            {
+                spot = spots[next++];
+                if (!TooClose(spot.pos, used)) return true;
+            }
+            spot = default;
+            return false;
+        }
+
+        /// Miejsce na podłodze (NavMesh) obok istniejących przedmiotów – awaryjnie, gdy brakuje blatów.
+        static bool FloorSpot(HouseSetup house, List<SpawnSpot> anchors, List<SpawnSpot> used, Resident[] residents,
+            List<Bounds> blocked, System.Random rng, out SpawnSpot spot)
+        {
+            Vector3 dropPos = house.giftZone != null ? house.giftZone.transform.position : new Vector3(999f, 999f, 999f);
+            for (int attempt = 0; attempt < 60; attempt++)
+            {
+                Vector3 anchor = anchors.Count > 0
+                    ? anchors[rng.Next(anchors.Count)].pos
+                    : (house.playerSpawn != null ? house.playerSpawn.position : Vector3.zero);
+                float ang = (float)(rng.NextDouble() * Mathf.PI * 2.0);
+                float dist = 0.6f + (float)rng.NextDouble() * 1.4f;
+                Vector3 probe = anchor + new Vector3(Mathf.Cos(ang) * dist, 0f, Mathf.Sin(ang) * dist);
+                if (!HouseNav.Sample(probe, 1.5f, out var p)) continue;
+                if (Mathf.Abs(p.y - anchor.y) > 1.6f) continue; // to samo piętro
+                if (TooClose(p, used)) continue;
+                if (Vector3.Distance(p, dropPos) < 1.6f) continue;
+                if (IsNearResident(p, residents, 1.25f)) continue;
+                if (!IsSpotOpen(p, blocked)) continue;
+                if (Physics.CheckSphere(p + Vector3.up * 0.25f, 0.15f, ~(1 << HouseNav.IgnoreRaycastLayer), QueryTriggerInteraction.Ignore))
+                    continue;
+                spot = new SpawnSpot { pos = p + Vector3.up * 0.004f, yaw = (float)(rng.NextDouble() * 360.0) };
+                return true;
+            }
+            spot = default;
+            return false;
+        }
+
+        /// Szafy i kryjówki: przedmiot nie może leżeć w ich środku (ani tuż przy nich).
+        static readonly string[] WardrobeKeywords = { "szafa", "wardrobe", "closet" };
+
+        static List<Bounds> CollectBlockedVolumes(Transform houseRoot)
+        {
+            var list = new List<Bounds>();
+            foreach (var hs in houseRoot.GetComponentsInChildren<HideSpot>(false))
+                foreach (var c in hs.GetComponentsInChildren<Collider>(false))
+                {
+                    var b = c.bounds;
+                    b.Expand(0.5f);
+                    list.Add(b);
+                }
+            foreach (var c in houseRoot.GetComponentsInChildren<Collider>(false))
+            {
+                if (c.isTrigger) continue;
+                string n = c.gameObject.name.ToLowerInvariant();
+                if (c.transform.parent != null) n += " " + c.transform.parent.name.ToLowerInvariant();
+                for (int k = 0; k < WardrobeKeywords.Length; k++)
+                {
+                    if (!n.Contains(WardrobeKeywords[k])) continue;
+                    var b = c.bounds;
+                    if (b.size.x > 3.5f || b.size.z > 3.5f) break; // cała bryła domu – nie blokujemy
+                    b.Expand(0.3f);
+                    list.Add(b);
+                    break;
+                }
+            }
+            return list;
+        }
+
+        /// Miejsce jest „otwarte”: nie w szafie/kryjówce i bez mebla tuż nad przedmiotem
+        /// (wnętrze szafy, półka w zamkniętej szafce itp.).
+        static bool IsSpotOpen(Vector3 p, List<Bounds> blocked)
+        {
+            for (int i = 0; i < blocked.Count; i++)
+                if (blocked[i].Contains(p + Vector3.up * 0.1f)) return false;
+            return !Physics.Raycast(p + Vector3.up * 0.05f, Vector3.up, 0.9f,
+                ~(1 << HouseNav.IgnoreRaycastLayer), QueryTriggerInteraction.Ignore);
         }
 
         static bool IsNearResident(Vector3 pos, Resident[] residents, float radius)
@@ -138,7 +236,7 @@ namespace SantaHeist
         };
 
         static void CollectExtraFurnitureSpots(HouseSetup house, Transform houseRoot, List<SpawnSpot> existingSpots,
-            List<SpawnSpot> outExtraSpots, Resident[] residents, System.Random rng)
+            List<SpawnSpot> outExtraSpots, Resident[] residents, List<Bounds> blocked, System.Random rng)
         {
             Vector3 spawnPos = house.playerSpawn != null ? house.playerSpawn.position : Vector3.zero;
             Vector3 dropPos = house.giftZone != null ? house.giftZone.transform.position : new Vector3(999, 999, 999);
@@ -192,6 +290,7 @@ namespace SantaHeist
                 if (Vector3.Distance(p, spawnPos) < 1.8f) continue;
                 if (Vector3.Distance(p, dropPos) < 1.6f) continue;
                 if (IsNearResident(p, residents, 1.25f)) continue;
+                if (!IsSpotOpen(p, blocked)) continue; // nie w środku szafy / zamkniętego mebla
 
                 // Musi być w zasięgu chodzenia gracza (blisko NavMesha)
                 if (!HouseNav.Sample(p, 1.45f, out _)) continue;

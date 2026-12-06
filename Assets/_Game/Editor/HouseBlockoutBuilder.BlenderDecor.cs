@@ -248,9 +248,10 @@ public static partial class HouseBlockoutBuilder
         K(F, "rugRectangle", master, new Vector3(2.4f, U, 6.0f), 90, 2.2f, collider: false);
         K(F, "loungeChair", master, new Vector3(4.6f, U, 1.0f), -45, 0.9f);
         K(F, "lampRoundFloor", master, new Vector3(5.0f, U, 0.55f), -45, 1.5f, byHeight: true, collider: false);
-        var mbook = K(F, "bookcaseClosedWide", master, new Vector3(5.05f, U, 5.9f), -90, 1.6f);
-        K(F, "lampRoundTable", master, new Vector3(1.21f, U + 0.58f, 4.37f), 90, 0.4f, byHeight: true, collider: false);
-        if (mbook != null) slots.Add((TopOf(mbook), -90));
+        K(F, "bookcaseClosedWide", master, new Vector3(5.05f, U, 5.9f), -90, 1.6f);
+        K(F, "lampRoundTable", master, new Vector3(1.15f, U + 0.58f, 4.55f), 90, 0.4f, byHeight: true, collider: false);
+        // przedmiot nie na szczycie szafy, tylko na szafce nocnej przy łóżku rodzica (lampka odsunięta do rogu)
+        slots.Add((new Vector3(1.26f, U + 0.58f, 4.2f), 90));
 
         // --- parter ---
         var ground = Group("Ground", f);
