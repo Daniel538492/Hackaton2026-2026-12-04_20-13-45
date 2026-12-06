@@ -15,7 +15,7 @@ namespace SantaHeist
     public class OpeningCutscene : MonoBehaviour
     {
         static readonly Vector3 StageOrigin = new Vector3(0f, -120f, 0f);
-        const float Duration = 18.0f;
+        const float Duration = 20.0f;
         /// Siła wszystkich świateł intra. Kolega ustawiał je na Linuksie (OpenGL, mniej świateł = ciemniej);
         /// na Metal/DX/Vulkan wychodziło przejaskrawione. 1 = oryginał.
         const float LightScale = 0.55f;
@@ -690,22 +690,21 @@ namespace SantaHeist
             if (deskLight != null)
                 deskLight.intensity = (8.0f + Mathf.Sin(t * 9.5f) * 0.4f) * LightScale;
 
-            // Fade In (0..0.9s) & Fade Out (16.6..18.0s)
+            // Fade In (0..0.9s) & Fade Out (18.6..20.0s)
             if (t < 0.9f)
                 FadeAlpha = 1f - EaseInOut(t / 0.9f);
-            else if (t > 16.6f)
-                FadeAlpha = EaseInOut((t - 16.6f) / 1.4f);
+            else if (t > 18.6f)
+                FadeAlpha = EaseInOut((t - 18.6f) / 1.4f);
             else
                 FadeAlpha = 0f;
 
             // Napisy dopasowane do 5 ujęć
             if (t < 0.4f) Subtitle = null;
-            else if (t < 4.0f) Subtitle = "24 grudnia... Głowa pęka po wczorajszej imprezie z elfami...";
-            else if (t < 7.0f) Subtitle = "Zaraz... która w ogóle jest godzina?";
-            else if (t < 10.0f) Subtitle = "<color=#ff5a4a><b>23:55?! 24 GRUDNIA?! WIGILIA?! TO JUŻ?!</b></color>";
-            else if (t < 14.0f) Subtitle = "Cały stos listów od dzieci... a ja nie mam ani jednego prezentu!";
-            else if (t < 16.1f) Subtitle = "W portfelu też pusto... ani grosza.";
-            else if (t < 17.5f) Subtitle = "<color=#ffd54a>Trudno... trzeba będzie pożyczyć po sąsiedzku.</color>";
+            else if (t < 4.0f) Subtitle = "AAAAAAAAA… Łeb mi pęka po wczorajszej imprezie z elfami.";
+            else if (t < 7.0f) Subtitle = "Zaraz, która w ogóle godzina?";
+            else if (t < 10.0f) Subtitle = "<color=#ff5a4a><b>24 grudnia?! 23:55?! To już Wigilia?!</b></color>";
+            else if (t < 15.2f) Subtitle = "Góra listów, prezentów zero, w portfelu echo…";
+            else if (t < 19.6f) Subtitle = "<color=#ffd54a>Trudno. Komuś coś się zwinie... Zwiąże się wstążką to nikt nie pozna.</color>";
             else Subtitle = null;
 
             // Płynne wyciszenie muzyki przy końcu cutscenki
@@ -1212,8 +1211,8 @@ namespace SantaHeist
                 return sigh + sadNotes;
             });
 
-            // 6. Klimatyczna, mroczna muzyka cutscenki (18 s): NIE wesoła — skacowana molowa pozytywka -> napięty puls spóźnienia -> smutny finał
-            clipCutsceneMusic = BuildCutsceneMusic(18.0f);
+            // 6. Klimatyczna, mroczna muzyka cutscenki (20 s): NIE wesoła — skacowana molowa pozytywka -> napięty puls spóźnienia -> smutny finał
+            clipCutsceneMusic = BuildCutsceneMusic(20.0f);
         }
 
         AudioClip BuildCutsceneMusic(float length)
@@ -1253,8 +1252,8 @@ namespace SantaHeist
                 stepIdx++;
             }
 
-            // --- CZĘŚĆ C (14.0 – 17.8 s): Pusty portfel — pustka, samotny ciemny bas + 3 smutne akordy pozytywki
-            AddPadNote(data, rate, 14.0f, 3.8f, 73.42f, 0.22f); // D2
+            // --- CZĘŚĆ C (14.0 – 19.8 s): Pusty portfel — pustka, samotny ciemny bas + 3 smutne akordy pozytywki
+            AddPadNote(data, rate, 14.0f, 5.8f, 73.42f, 0.22f); // D2
             AddBellNote(data, rate, 14.25f, 2.0f, 440.00f, 2.2f, 0.15f); // A4
             AddBellNote(data, rate, 15.10f, 2.0f, 349.23f, 2.2f, 0.15f); // F4
             AddBellNote(data, rate, 16.00f, 2.0f, 293.66f, 1.8f, 0.18f); // D4

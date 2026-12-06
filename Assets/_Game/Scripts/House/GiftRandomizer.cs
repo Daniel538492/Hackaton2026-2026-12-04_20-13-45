@@ -81,8 +81,14 @@ namespace SantaHeist
         static readonly string[] SurfaceKeywords =
         {
             "table", "desk", "counter", "shelf", "bookcase", "nightstand", "cabinet",
-            "bed", "sofa", "couch", "chair", "bench", "stand", "dresser", "drawer",
-            "stol", "biurko", "blat", "szafka", "regal", "lozko", "kanapa", "lawa"
+            "stand", "dresser", "drawer",
+            "stol", "biurko", "blat", "szafka", "regal", "lawa"
+        };
+
+        static readonly string[] ExcludedKeywords =
+        {
+            "sofa", "couch", "kanapa", "tapczan", "fotel", "armchair",
+            "chair", "krzeslo", "stool", "bench", "bed", "lozko", "pillow", "cushion"
         };
 
         static void CollectExtraFurnitureSpots(HouseSetup house, Transform houseRoot, List<SpawnSpot> spots, System.Random rng)
@@ -104,6 +110,13 @@ namespace SantaHeist
                 string n = col.gameObject.name.ToLowerInvariant();
                 if (col.transform.parent != null) n += " " + col.transform.parent.name.ToLowerInvariant();
 
+                bool excluded = false;
+                for (int k = 0; k < ExcludedKeywords.Length; k++)
+                {
+                    if (n.Contains(ExcludedKeywords[k])) { excluded = true; break; }
+                }
+                if (excluded) continue;
+
                 bool isFurniture = false;
                 for (int k = 0; k < SurfaceKeywords.Length; k++)
                 {
@@ -114,15 +127,21 @@ namespace SantaHeist
                 var b = col.bounds;
                 // Musi mieć rozsądną powierzchnię blatu (nie za małe, nie cała podłoga/ściana)
                 if (b.size.x < 0.35f || b.size.z < 0.35f || b.size.x > 4.2f || b.size.z > 4.2f) continue;
-                // Wysokość w zasięgu rąk Mikołaja (parter, piętro lub piwnica — sprawdź wysokość względem lokalnego podłoża)
+                // Wysokość w zasięgu rąk Mikołaja
                 float topY = b.max.y;
                 if (b.size.y > 1.75f || b.size.y < 0.20f) continue;
 
-                Vector3 p = new Vector3(
+                Vector3 probe = new Vector3(
                     b.center.x + (float)(rng.NextDouble() * 0.4 - 0.2) * Mathf.Min(b.size.x, 0.8f),
-                    topY + 0.005f,
+                    topY + 0.22f,
                     b.center.z + (float)(rng.NextDouble() * 0.4 - 0.2) * Mathf.Min(b.size.z, 0.8f));
 
+                // Raycast w dół, żeby przedmiot stał na realnej, płaskiej powierzchni (nigdy nie lewitował!)
+                if (!Physics.Raycast(probe, Vector3.down, out var hit, 0.40f, ~(1 << HouseNav.IgnoreRaycastLayer), QueryTriggerInteraction.Ignore))
+                    continue;
+                if (hit.normal.y < 0.92f) continue;
+
+                Vector3 p = hit.point + Vector3.up * 0.004f;
                 if (Vector3.Distance(p, spawnPos) < 1.8f) continue;
                 if (Vector3.Distance(p, dropPos) < 1.6f) continue;
 
