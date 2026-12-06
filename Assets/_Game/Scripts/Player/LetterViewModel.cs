@@ -590,10 +590,11 @@ namespace SantaHeist
 
         void PlayRustle()
         {
-            if (sfxSource != null && rustleClip != null)
+            float v = 0.45f * Sfx.MasterVolume;
+            if (sfxSource != null && rustleClip != null && v > 0.001f)
             {
                 sfxSource.pitch = Random.Range(0.92f, 1.12f);
-                sfxSource.PlayOneShot(rustleClip);
+                sfxSource.PlayOneShot(rustleClip, v);
             }
         }
 

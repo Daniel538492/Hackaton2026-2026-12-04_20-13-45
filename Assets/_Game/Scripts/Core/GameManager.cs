@@ -64,6 +64,8 @@ namespace SantaHeist
             I = this;
             sackHolder = new GameObject("Sack").transform;
             sackHolder.SetParent(transform, false);
+            if (GetComponent<MusicManager>() == null)
+                gameObject.AddComponent<MusicManager>();
         }
 
         void OnEnable() => NoiseSystem.OnAlarm += HandleAlarm;
