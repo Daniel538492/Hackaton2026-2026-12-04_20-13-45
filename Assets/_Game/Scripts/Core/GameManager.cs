@@ -230,6 +230,8 @@ namespace SantaHeist
             House = houseInstance.GetComponent<HouseSetup>();
 
             Physics.SyncTransforms();
+            GiftRandomizer.RandomizeHouse(House, houseInstance.transform);
+            Physics.SyncTransforms();
             HouseNav.Build(houseInstance.transform);
 
             Sack.Clear();
