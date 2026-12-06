@@ -19,6 +19,7 @@ namespace SantaHeist
         [Header("Sterowanie")]
         public KeyCode toggleKey = KeyCode.Tab;
         public LetterInputMode inputMode = LetterInputMode.Toggle;
+        public bool startOpen = true;
 
         [Header("Animacja wyciągania")]
         public float pullDuration = 0.34f;
@@ -74,6 +75,7 @@ namespace SantaHeist
         int lastHouseIndex = -1;
         int lastSackCount = -1;
         bool lastDelivered = true;
+        GameState lastState = (GameState)(-1);
 
         // Dźwięk szelestu papieru
         AudioSource sfxSource;
@@ -315,7 +317,11 @@ namespace SantaHeist
         {
             if (vmRoot == null) return;
             var gm = GameManager.I;
-            bool canUse = gm != null && gm.State == GameState.Playing && !gm.Paused && !fps.IsHidden;
+            bool playing = gm != null && gm.State == GameState.Playing;
+            bool enteredPlaying = playing && lastState != GameState.Playing;
+            if (gm != null) lastState = gm.State;
+
+            bool canUse = playing && !gm.Paused && !fps.IsHidden;
 
             if (!canUse)
             {
@@ -323,6 +329,12 @@ namespace SantaHeist
             }
             else
             {
+                if (enteredPlaying && startOpen && inputMode == LetterInputMode.Toggle)
+                {
+                    isOpen = true;
+                    pullProgress = 1f;
+                }
+
                 if (inputMode == LetterInputMode.Toggle)
                 {
                     if (WasKeyPressed(toggleKey))
