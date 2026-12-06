@@ -79,7 +79,7 @@ namespace SantaHeist
         float bobPhase;
         Vector3 currentSwayPos;
         Vector3 currentSwayRot;
-        int lastHouseIndex = -1;
+        HouseSetup lastHouse;
         int lastSackCount = -1;
         bool lastDelivered = true;
         GameState lastState = (GameState)(-1);
@@ -589,10 +589,10 @@ namespace SantaHeist
         {
             if (gm == null || gm.House == null) return;
 
-            // Przebuduj wiersze jeśli zmienił się dom
-            if (lastHouseIndex != gm.HouseIndex)
+            // Przebuduj wiersze jeśli załadowano nowy dom (także przy restarcie z nowo wylosowaną listą!)
+            if (lastHouse != gm.House)
             {
-                lastHouseIndex = gm.HouseIndex;
+                lastHouse = gm.House;
                 lastSackCount = -1;
                 RebuildItemRows(gm);
             }
