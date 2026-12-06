@@ -464,6 +464,7 @@ namespace SantaHeist
             crosshair.EnableInClassList("crosshair--active", hasPrompt);
 
             SetVisible(promptWrap, hasPrompt);
+            promptWrap.EnableInClassList("prompt-wrap--low", hidden);
             if (hasPrompt)
             {
                 if (prompt.StartsWith("E – "))

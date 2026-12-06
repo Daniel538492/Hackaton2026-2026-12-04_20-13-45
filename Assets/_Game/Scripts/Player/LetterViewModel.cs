@@ -36,6 +36,13 @@ namespace SantaHeist
         public float walkBobSpeed = 9.5f;
         public float walkBobAmp = 0.010f;
 
+        [Header("Wygląd")]
+        [Tooltip("Siła samoświecenia rąk i kartki (1 = jak u kolegi na Linuksie, gdzie dom był ciemniejszy). " +
+                 "Mniej = ręce i list biorą kolor od świateł domu, jak reszta sceny.")]
+        [Range(0f, 1f)] public float emissionScale = 0.3f;
+        [Tooltip("Przygaszenie kolorów płaszcza, futra i rękawic (1 = oryginalne, jaskrawe).")]
+        [Range(0.3f, 1f)] public float colorScale = 0.78f;
+
         [Header("Pozycje względem kamery")]
         public Vector3 hiddenLocalPos = new Vector3(0.02f, -0.52f, 0.28f);
         public Vector3 hiddenLocalEuler = new Vector3(56f, 4f, -8f);
@@ -170,13 +177,14 @@ namespace SantaHeist
             swayPivot.SetParent(vmRoot, false);
 
             // Materiały URP/Lit z własną emisją (czytelne w ciemnych pokojach bez oświetlania ścian domu)
-            var mCoat = MakeMat(new Color(0.74f, 0.10f, 0.11f), 0.18f, 0f, new Color(0.30f, 0.04f, 0.05f));
-            var mFur = MakeMat(new Color(0.95f, 0.94f, 0.92f), 0.08f, 0f, new Color(0.38f, 0.37f, 0.35f));
+            // kolory stonowane do palety domu (ciepła, przygaszona czerwień jak dekoracje, futro kremowe zamiast bieli)
+            var mCoat = MakeMat(Tone(new Color(0.62f, 0.11f, 0.11f)), 0.18f, 0f, new Color(0.30f, 0.04f, 0.05f));
+            var mFur = MakeMat(Tone(new Color(0.86f, 0.83f, 0.78f)), 0.08f, 0f, new Color(0.38f, 0.37f, 0.35f));
             var mMitten = MakeMat(new Color(0.08f, 0.08f, 0.10f), 0.38f, 0.05f, new Color(0.04f, 0.04f, 0.05f));
 
             // Kartka papieru: lekko pożółkły papier z _EmissionMap = paperTex (tekstura pergaminu i ramka są ostre nawet w pełnej ciemności!)
             var paperTex = CreateParchmentTexture();
-            var mPaper = MakeMat(Color.white, 0.12f, 0f, new Color(0.62f, 0.57f, 0.46f));
+            var mPaper = MakeMat(new Color(0.9f, 0.9f, 0.9f), 0.12f, 0f, new Color(0.62f, 0.57f, 0.46f));
             mPaper.SetTexture("_BaseMap", paperTex);
             mPaper.SetTexture("_MainTex", paperTex);
             mPaper.SetTexture("_EmissionMap", paperTex);
@@ -184,7 +192,7 @@ namespace SantaHeist
             // Fizyczna kartka (0.245 m × 0.315 m)
             var paper = Part(PrimitiveType.Cube, "LetterSheet", swayPivot, Vector3.zero, new Vector3(0.245f, 0.315f, 0.004f), mPaper);
             // Lekkie załamanie/zagięcie rogu (mały detal)
-            var sealMat = MakeMat(new Color(0.74f, 0.09f, 0.09f), 0.45f, 0f, new Color(0.12f, 0.01f, 0.01f));
+            var sealMat = MakeMat(Tone(new Color(0.66f, 0.10f, 0.09f)), 0.45f, 0f, new Color(0.12f, 0.01f, 0.01f));
             Part(PrimitiveType.Cylinder, "WaxSeal", swayPivot, new Vector3(0.088f, 0.122f, -0.003f), new Vector3(0.024f, 0.0022f, 0.024f), sealMat)
                 .localRotation = Quaternion.Euler(90f, 0f, 0f);
 
@@ -670,6 +678,8 @@ namespace SantaHeist
             return go.transform;
         }
 
+        Color Tone(Color c) => new Color(c.r * colorScale, c.g * colorScale, c.b * colorScale, c.a);
+
         Material MakeMat(Color c, float smooth, float metal, Color? emission = null)
         {
             var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
@@ -681,7 +691,7 @@ namespace SantaHeist
             if (emission.HasValue)
             {
                 m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", emission.Value);
+                m.SetColor("_EmissionColor", emission.Value * emissionScale);
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
             createdAssets.Add(m);

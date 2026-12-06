@@ -72,11 +72,6 @@ public static partial class HouseBlockoutBuilder
                 if (m != null && (m.name == "Szklo_Okienne" || m.name == "Szklo"))
                     r.shadowCastingMode = ShadowCastingMode.Off;
         }
-
-        // ściana działowa parteru: zamiast siatki – pudełka (pewne kolizje), bez nadproża nad pierwszymi stopniami
-        foreach (var mf in model.GetComponentsInChildren<MeshFilter>(true))
-            if (mf.name == "02_Sciany_Dzialowe_Parter_Tynk")
-                Object.DestroyImmediate(mf.GetComponent<MeshCollider>());
     }
 
     static void SetAllMaterials(Renderer r, Material m)

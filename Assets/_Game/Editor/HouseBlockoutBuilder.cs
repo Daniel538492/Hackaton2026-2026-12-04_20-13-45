@@ -744,8 +744,11 @@ public static partial class HouseBlockoutBuilder
         string catchText, float chaseSpeed, float hearing, float view)
     {
         string path = $"{PrefabDir}/{name}.prefab";
+        // z modelem Kenney prefab budujemy zawsze od nowa (ten sam plik = te same odwołania w scenach)
+        string modelPath = ResidentModelPath(name);
+        bool hasModel = modelPath != null && AssetDatabase.LoadAssetAtPath<GameObject>(modelPath) != null;
         var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-        if (existing != null) return existing;
+        if (existing != null && !hasModel) return existing;
 
         var root = new GameObject(name);
         var agent = root.AddComponent<NavMeshAgent>();
@@ -764,14 +767,17 @@ public static partial class HouseBlockoutBuilder
 
         if (human)
         {
-            Prim(PrimitiveType.Capsule, "Torso", body, new Vector3(0, 0.75f, 0), new Vector3(0.5f, 0.75f, 0.5f), clothes, false);
-            Sph("Head", body, new Vector3(0, 1.62f, 0), 0.3f, mSkin);
-            Box("Nose", body, new Vector3(0, 1.62f, 0.16f), new Vector3(0.05f, 0.05f, 0.06f), mSkin);
-            Cyl("NightCap", body, new Vector3(0, 1.8f, -0.02f), 0.12f, 0.12f, clothes);
-            Box("Torch", body, new Vector3(0.22f, 1.3f, 0.2f), new Vector3(0.06f, 0.06f, 0.18f), mDark);
+            if (!hasModel || !AddResidentModel(root, body, modelPath, ResidentModelHeight(name), true, 1.6f, chaseSpeed))
+            {
+                Prim(PrimitiveType.Capsule, "Torso", body, new Vector3(0, 0.75f, 0), new Vector3(0.5f, 0.75f, 0.5f), clothes, false);
+                Sph("Head", body, new Vector3(0, 1.62f, 0), 0.3f, mSkin);
+                Box("Nose", body, new Vector3(0, 1.62f, 0.16f), new Vector3(0.05f, 0.05f, 0.06f), mSkin);
+                Cyl("NightCap", body, new Vector3(0, 1.8f, -0.02f), 0.12f, 0.12f, clothes);
+                Box("Torch", body, new Vector3(0.22f, 1.3f, 0.2f), new Vector3(0.06f, 0.06f, 0.18f), mDark);
+            }
             var fl = new GameObject("Flashlight");
             fl.transform.SetParent(body, false);
-            fl.transform.localPosition = new Vector3(0.22f, 1.3f, 0.3f);
+            fl.transform.localPosition = new Vector3(0.22f, (hasModel ? ResidentModelHeight(name) : 1.75f) * 0.74f, 0.3f);
             var light = fl.AddComponent<Light>();
             light.type = LightType.Spot;
             light.spotAngle = 55f;
@@ -781,18 +787,25 @@ public static partial class HouseBlockoutBuilder
             light.shadows = LightShadows.None;
             res.flashlight = light;
             res.liesDown = true;
+            // ułożenie w łóżku według wzrostu modelu; oczy (widzenie) zawsze na wysokości dorosłego,
+            // żeby niska postać chibi nie traciła gracza za stołem czy kanapą
+            float bodyH = hasModel ? ResidentModelHeight(name) : 1.75f;
             res.eyeHeight = 1.6f * scale;
-            res.lyingBodyOffset = new Vector3(0, 0.25f * scale, -0.8f * scale);
+            res.lyingBodyOffset = new Vector3(0, 0.25f * scale, -0.46f * bodyH * scale);
+            agent.height = bodyH * scale;
         }
         else
         {
-            Box("Torso", body, new Vector3(0, 0.35f, 0), new Vector3(0.35f, 0.35f, 0.8f), clothes);
-            Legs(body, 0.12f, 0.3f, 0.2f, 0.08f, clothes);
-            Box("Head", body, new Vector3(0, 0.58f, 0.48f), new Vector3(0.28f, 0.28f, 0.32f), clothes);
-            Box("Snout", body, new Vector3(0, 0.52f, 0.68f), new Vector3(0.14f, 0.12f, 0.14f), mDark);
-            Box("EarL", body, new Vector3(-0.1f, 0.75f, 0.45f), new Vector3(0.06f, 0.1f, 0.06f), mDark);
-            Box("EarR", body, new Vector3(0.1f, 0.75f, 0.45f), new Vector3(0.06f, 0.1f, 0.06f), mDark);
-            Box("Tail", body, new Vector3(0, 0.5f, -0.48f), new Vector3(0.06f, 0.06f, 0.3f), clothes);
+            if (!hasModel || !AddResidentModel(root, body, modelPath, ResidentModelHeight(name), false, 2f, chaseSpeed))
+            {
+                Box("Torso", body, new Vector3(0, 0.35f, 0), new Vector3(0.35f, 0.35f, 0.8f), clothes);
+                Legs(body, 0.12f, 0.3f, 0.2f, 0.08f, clothes);
+                Box("Head", body, new Vector3(0, 0.58f, 0.48f), new Vector3(0.28f, 0.28f, 0.32f), clothes);
+                Box("Snout", body, new Vector3(0, 0.52f, 0.68f), new Vector3(0.14f, 0.12f, 0.14f), mDark);
+                Box("EarL", body, new Vector3(-0.1f, 0.75f, 0.45f), new Vector3(0.06f, 0.1f, 0.06f), mDark);
+                Box("EarR", body, new Vector3(0.1f, 0.75f, 0.45f), new Vector3(0.06f, 0.1f, 0.06f), mDark);
+                Box("Tail", body, new Vector3(0, 0.5f, -0.48f), new Vector3(0.06f, 0.06f, 0.3f), clothes);
+            }
             res.liesDown = false;
             res.eyeHeight = 0.55f;
             res.closeSenseDistance = 2.2f;
@@ -803,7 +816,7 @@ public static partial class HouseBlockoutBuilder
 
         var iconGo = new GameObject("Icon");
         iconGo.transform.SetParent(root.transform, false);
-        iconGo.transform.localPosition = new Vector3(0, 2f, 0);
+        iconGo.transform.localPosition = new Vector3(0, hasModel ? ResidentModelHeight(name) * scale + 0.45f : 2f, 0);
         var tm = iconGo.AddComponent<TextMesh>();
         tm.text = "Zzz";
         tm.characterSize = 0.06f;
@@ -1102,19 +1115,7 @@ public static partial class HouseBlockoutBuilder
             BuildLaser("Laser_" + i, hz, a, b, blink);
         }
 
-        foreach (int i in V.creaks)
-        {
-            var (c, size) = CreakSpots[i];
-            var go = new GameObject("CreakyFloor_" + i);
-            go.transform.SetParent(hz, false);
-            go.transform.localPosition = c + Vector3.up * 0.3f;
-            var bc = go.AddComponent<BoxCollider>();
-            bc.isTrigger = true;
-            bc.size = new Vector3(size.x, 0.6f, size.y);
-            go.AddComponent<CreakyFloor>();
-            Box("Boards", go.transform, new Vector3(0, -0.294f, 0), new Vector3(size.x, 0.012f, size.y), mCreaky);
-            SetLayer(go, IgnoreRaycast);
-        }
+        // skrzypiące deski (maty na podłodze) usunięte – były niezrozumiałe dla graczy
 
         foreach (int i in V.vases)
             Place(props["Vase"], hz, VaseSpots[i], i * 37f).name = "Vase_" + i;

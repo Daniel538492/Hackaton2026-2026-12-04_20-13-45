@@ -99,7 +99,7 @@ namespace SantaHeist
         {
             Resident.NotifyPlayerHiding(spot);
             HiddenIn = spot;
-            fps.SetHidden(true, spot.hidePoint.position, spot.transform.forward);
+            fps.SetHidden(true, spot.hidePoint.position, spot.transform.forward, spot.FrontDistance() + 0.12f);
             Sfx.Play(Sfx.Creak, spot.transform.position, 0.4f);
         }
 

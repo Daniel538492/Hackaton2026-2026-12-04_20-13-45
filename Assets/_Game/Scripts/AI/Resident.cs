@@ -46,6 +46,14 @@ namespace SantaHeist
         public float closeSenseDistance = 1.6f;
         public float catchDistance = 1.1f;
 
+        [Header("Pościg")]
+        [Tooltip("Pole widzenia w pościgu (pół kąta). Goniący obiega meble bokiem/tyłem do gracza – nie może go wtedy gubić.")]
+        public float chaseHalfAngle = 120f;
+        [Tooltip("Przez tyle sekund po zniknięciu z oczu domownik nadal wie, gdzie biegniesz (słyszy kroki, domyśla się)")]
+        public float trackAfterLost = 2f;
+        [Tooltip("W pościgu słyszy biegnącego/idącego gracza z tej odległości nawet bez widoczności (kucanie = cicho)")]
+        public float chaseHearDistance = 5f;
+
         [Header("Ruch (m/s)")]
         public float walkSpeed = 1.6f;
         public float investigateSpeed = 2.6f;
@@ -54,7 +62,7 @@ namespace SantaHeist
         [Header("Czasy (s)")]
         public float wakeDelay = 1.2f;
         public float lookAroundTime = 3f;
-        public float loseSightTime = 2.5f;
+        public float loseSightTime = 4f;
         public float searchTime = 4f;
 
         public ResidentState State { get; private set; }
@@ -141,15 +149,26 @@ namespace SantaHeist
             if (p == null || (p.IsHidden && !ignoreHidden)) return false;
             Vector3 eye = transform.position + Vector3.up * eyeHeight;
             float range = viewDistance * (p.IsCrouching ? 0.7f : 1f);
-            return SeesPoint(eye, p.EyePosition, range) || SeesPoint(eye, p.ChestPosition, range);
+            // w pościgu domownik „trzyma” gracza wzrokiem, nawet gdy biegnie bokiem dookoła stołu
+            float halfAngle = State == ResidentState.Chasing ? chaseHalfAngle : viewHalfAngle;
+            return SeesPoint(eye, p.EyePosition, range, halfAngle) || SeesPoint(eye, p.ChestPosition, range, halfAngle);
         }
 
-        bool SeesPoint(Vector3 eye, Vector3 point, float range)
+        /// W pościgu: słyszy gracza, który idzie albo biegnie niedaleko (bez kucania), także zza mebla czy rogu.
+        bool HearsPlayerInChase()
+        {
+            var p = Player;
+            if (p == null || p.IsHidden || !p.IsMoving || p.IsCrouching) return false;
+            float d = Vector3.Distance(transform.position, p.transform.position);
+            return d < chaseHearDistance * (p.IsSprinting ? 1.6f : 1f);
+        }
+
+        bool SeesPoint(Vector3 eye, Vector3 point, float range, float halfAngle)
         {
             Vector3 to = point - eye;
             float d = to.magnitude;
             if (d > range) return false;
-            if (d > closeSenseDistance && Vector3.Angle(transform.forward, to) > viewHalfAngle) return false;
+            if (d > closeSenseDistance && Vector3.Angle(transform.forward, to) > halfAngle) return false;
             return !Physics.Linecast(eye, point, BlockMask, QueryTriggerInteraction.Ignore);
         }
 
@@ -266,7 +285,7 @@ namespace SantaHeist
                 }
             }
 
-            if (CanSeePlayer())
+            if (CanSeePlayer() || HearsPlayerInChase())
             {
                 lastSeen = p.transform.position;
                 lost = 0f;
@@ -275,6 +294,12 @@ namespace SantaHeist
             else
             {
                 lost += Time.deltaTime;
+                // tuż po zgubieniu z oczu nadal wie, dokąd uciekasz (jak człowiek, który słyszy kroki za rogiem)
+                if (lost < trackAfterLost && !p.IsHidden)
+                {
+                    lastSeen = p.transform.position;
+                    if (repath <= 0f) { SetDestination(lastSeen); repath = 0.25f; }
+                }
                 if (lost > loseSightTime)
                 {
                     State = ResidentState.Searching;

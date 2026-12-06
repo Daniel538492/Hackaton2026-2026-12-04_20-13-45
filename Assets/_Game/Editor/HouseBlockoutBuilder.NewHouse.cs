@@ -642,7 +642,7 @@ public static partial class HouseBlockoutBuilder
         KW(F, "toilet", mbath, new Vector3(2.8f, U, 11.6f), 180, 0.7f, iN);
         Slot(KW(F, "bathroomSinkSquare", mbath, new Vector3(3.1f, U, 8.2f), -90, 0.6f, 3.5f - NIn), default, -90);
         KW(F, "bathroomMirror", mbath, new Vector3(3.3f, U + 1.3f, 8.2f), -90, 0.6f, 3.5f - NIn, collider: false);
-        K(F, "showerRound", mbath, new Vector3(0.65f, U, 7.15f), 45, 1.0f, collider: false);
+        K(F, "showerRound", mbath, new Vector3(0.65f, U, 7.15f), 45, 1.0f);
 
         var walkin = Group("WalkIn", f);
         KW(F, "bookcaseClosedDoors", walkin, new Vector3(6.8f, U, 8f), 180, 1.0f, 8.5f - NIn);
@@ -697,7 +697,6 @@ public static partial class HouseBlockoutBuilder
         Hideable(Place(props["Closet"], hs, new Vector3(10.5f + NIn + 0.37f, U, 1.3f), 90), 0.9f);    // pokój dziecka
         Hideable(Place(props["Closet"], hs, new Vector3(14.5f - NIn - 0.37f, U, 9.0f), -90), 0.9f);   // pokój gościnny
         Hideable(Place(props["Closet"], hs, new Vector3(6.6f, 0, ND - NOut - 0.37f), 180), 0.9f);     // biblioteka
-        ModelHideSpot(hs, "Hide_Shower", new Vector3(0.65f, U, 7.15f), new Vector3(0.9f, 2.05f, 0.9f), 45); // prysznic
 
         return slots;
     }
@@ -896,19 +895,7 @@ public static partial class HouseBlockoutBuilder
             var (a, b, blink) = NHLaserSpots[i];
             BuildLaser("Laser_" + i, hz, a, b, blink);
         }
-        foreach (int i in V.creaks)
-        {
-            var (c, size) = NHCreakSpots[i];
-            var go = new GameObject("CreakyFloor_" + i);
-            go.transform.SetParent(hz, false);
-            go.transform.localPosition = c + Vector3.up * 0.3f;
-            var bc = go.AddComponent<BoxCollider>();
-            bc.isTrigger = true;
-            bc.size = new Vector3(size.x, 0.6f, size.y);
-            go.AddComponent<CreakyFloor>();
-            Box("Boards", go.transform, new Vector3(0, -0.294f, 0), new Vector3(size.x, 0.012f, size.y), mCreaky);
-            SetLayer(go, IgnoreRaycast);
-        }
+        // skrzypiące deski (maty na podłodze) usunięte – były niezrozumiałe dla graczy
         foreach (int i in V.vases) Place(props["Vase"], hz, NHVaseSpots[i], i * 37f).name = "Vase_" + i;
         foreach (int i in V.toys) Place(props["SqueakyToy"], hz, NHToySpots[i], i * 70f).name = "SqueakyToy_" + i;
     }

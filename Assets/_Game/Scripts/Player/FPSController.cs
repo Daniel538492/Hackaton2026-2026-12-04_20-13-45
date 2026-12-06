@@ -58,6 +58,9 @@ namespace SantaHeist
 
         public bool ControlEnabled { get; set; }
         public bool IsHidden { get; private set; }
+        /// Jak bardzo można patrzeć w górę/dół przez szparę w szafie (stopnie).
+        const float HiddenPitch = 25f;
+        float defaultNearClip = -1f;
         public bool IsCrouching { get; private set; }
         public bool IsSprinting { get; private set; }
         public bool IsMoving { get; private set; }
@@ -91,6 +94,8 @@ namespace SantaHeist
             pitch = 0f;
             vy = 0f;
             IsHidden = false;
+            var cam = cameraPivot != null ? cameraPivot.GetComponent<Camera>() : null;
+            if (cam != null && defaultNearClip > 0f) cam.nearClipPlane = defaultNearClip;
             IsCrouching = false;
             cc.height = standHeight;
             cc.center = new Vector3(0f, standHeight / 2f, 0f);
@@ -105,8 +110,16 @@ namespace SantaHeist
         }
 
         /// Chowanie się / wychodzenie z kryjówki. facing = kierunek „do pokoju”.
-        public void SetHidden(bool hidden, Vector3 position, Vector3 facing)
+        public void SetHidden(bool hidden, Vector3 position, Vector3 facing, float hiddenNearClip = 0f)
         {
+            // w szafie: przycięcie bliskiej płaszczyzny kamery za drzwiami (inaczej widać od środka uchwyt)
+            var cam = cameraPivot != null ? cameraPivot.GetComponent<Camera>() : null;
+            if (cam != null)
+            {
+                if (defaultNearClip < 0f) defaultNearClip = cam.nearClipPlane;
+                cam.nearClipPlane = hidden && hiddenNearClip > 0f ? hiddenNearClip : defaultNearClip;
+            }
+
             cc.enabled = false;
             facing.y = 0f;
             transform.SetPositionAndRotation(position,
@@ -138,8 +151,16 @@ namespace SantaHeist
             if (mouse != null)
             {
                 Vector2 md = mouse.delta.ReadValue() * mouseSensitivity;
-                transform.Rotate(0f, md.x, 0f);
-                pitch = Mathf.Clamp(pitch - md.y, -85f, 85f);
+                if (IsHidden)
+                {
+                    // w szafie stoimy przodem do szpary w drzwiach – bez obracania, tylko lekko góra/dół
+                    pitch = Mathf.Clamp(pitch - md.y, -HiddenPitch, HiddenPitch);
+                }
+                else
+                {
+                    transform.Rotate(0f, md.x, 0f);
+                    pitch = Mathf.Clamp(pitch - md.y, -85f, 85f);
+                }
             }
 
             if (IsHidden)

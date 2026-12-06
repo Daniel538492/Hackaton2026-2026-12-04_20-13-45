@@ -16,6 +16,9 @@ namespace SantaHeist
     {
         static readonly Vector3 StageOrigin = new Vector3(0f, -120f, 0f);
         const float Duration = 18.0f;
+        /// Siła wszystkich świateł intra. Kolega ustawiał je na Linuksie (OpenGL, mniej świateł = ciemniej);
+        /// na Metal/DX/Vulkan wychodziło przejaskrawione. 1 = oryginał.
+        const float LightScale = 0.55f;
 
         public bool IsFinished { get; private set; }
         public string Subtitle { get; private set; }
@@ -376,7 +379,7 @@ namespace SantaHeist
             fireKeyDirLight = keyGo.AddComponent<Light>();
             fireKeyDirLight.type = LightType.Directional;
             fireKeyDirLight.color = new Color(1.0f, 0.58f, 0.26f);
-            fireKeyDirLight.intensity = 1.25f;
+            fireKeyDirLight.intensity = 1.25f * LightScale;
             fireKeyDirLight.shadows = LightShadows.None;
 
             // 1) Zimne niebieskie światło księżyca przez okno (Spot Light z miękkimi cieniami na tył i prawą stronę)
@@ -387,7 +390,7 @@ namespace SantaHeist
             var moonSpot = moonGo.AddComponent<Light>();
             moonSpot.type = LightType.Spot;
             moonSpot.color = new Color(0.28f, 0.58f, 1.0f);
-            moonSpot.intensity = 18f;
+            moonSpot.intensity = 18f * LightScale;
             moonSpot.range = 9f;
             moonSpot.spotAngle = 62f;
             moonSpot.innerSpotAngle = 26f;
@@ -402,7 +405,7 @@ namespace SantaHeist
             fireLight = fireGo.AddComponent<Light>();
             fireLight.type = LightType.Point;
             fireLight.color = new Color(1.0f, 0.46f, 0.14f);
-            fireLight.intensity = 14f;
+            fireLight.intensity = 14f * LightScale;
             fireLight.range = 7f;
             fireLight.shadows = LightShadows.None;
             fireLight.GetUniversalAdditionalLightData();
@@ -414,7 +417,7 @@ namespace SantaHeist
             deskLight = deskLightGo.AddComponent<Light>();
             deskLight.type = LightType.Point;
             deskLight.color = new Color(1.0f, 0.74f, 0.42f);
-            deskLight.intensity = 8f;
+            deskLight.intensity = 8f * LightScale;
             deskLight.range = 5.5f;
             deskLight.shadows = LightShadows.None;
             deskLight.GetUniversalAdditionalLightData();
@@ -524,7 +527,7 @@ namespace SantaHeist
             bloom.threshold.overrideState = true;
             bloom.threshold.value = 0.85f;
             bloom.intensity.overrideState = true;
-            bloom.intensity.value = 0.45f;
+            bloom.intensity.value = 0.3f;
             bloom.scatter.overrideState = true;
             bloom.scatter.value = 0.65f;
 
@@ -551,11 +554,11 @@ namespace SantaHeist
             // 4. Color Adjustments (lekko obniżona saturacja, filmowy kontrast)
             var colorAdj = profile.Add<ColorAdjustments>(true);
             colorAdj.saturation.overrideState = true;
-            colorAdj.saturation.value = -12f;
+            colorAdj.saturation.value = -28f; // komiksowy filtr gry i tak podbija nasycenie
             colorAdj.contrast.overrideState = true;
             colorAdj.contrast.value = 14f;
             colorAdj.postExposure.overrideState = true;
-            colorAdj.postExposure.value = 0.65f;
+            colorAdj.postExposure.value = 0.15f;
 
             // 5. Subtelnie chłodne cienie (LiftGammaGain — bez zalewania sceny granatem)
             var lgg = profile.Add<LiftGammaGain>(true);
@@ -667,11 +670,11 @@ namespace SantaHeist
             // Migotanie ognia z kominka i świeczki
             float flick = Mathf.Sin(t * 13.7f) * 0.5f + Mathf.Sin(t * 23.1f) * 0.35f + Mathf.Cos(t * 7.3f) * 0.35f;
             if (fireKeyDirLight != null)
-                fireKeyDirLight.intensity = 1.22f + flick * 0.14f;
+                fireKeyDirLight.intensity = (1.22f + flick * 0.14f) * LightScale;
             if (fireLight != null)
-                fireLight.intensity = 14.0f + flick * 2.4f;
+                fireLight.intensity = (14.0f + flick * 2.4f) * LightScale;
             if (deskLight != null)
-                deskLight.intensity = 8.0f + Mathf.Sin(t * 9.5f) * 0.4f;
+                deskLight.intensity = (8.0f + Mathf.Sin(t * 9.5f) * 0.4f) * LightScale;
 
             // Fade In (0..0.9s) & Fade Out (16.6..18.0s)
             if (t < 0.9f)

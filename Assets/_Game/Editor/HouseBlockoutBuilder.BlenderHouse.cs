@@ -1,10 +1,10 @@
-// Wersja gry na domku z Blendera (Art/Models/House/house.fbx).
+// Wersja gry na domku z Blendera (Art/Models/House/house2.fbx – poprawiona wersja; stary house.fbx zostaje w repo).
 // Menu: Tools > Santa Heist > Build Game (Blender House)
 //
 // - Model wstawiany jest do każdego wariantu domu i automatycznie wyrównywany:
 //   podłoga parteru na y = 0, róg domu w (0, 0), kominek przy zachodniej ścianie (x ≈ 0).
 // - Wszystkie siatki modelu dostają MeshCollider (poza drobnymi ozdobami), z nich liczy się też NavMesh.
-// - Kryjówki: szafa w sypialni, szafa w pokoju dziecka, prysznic na parterze + szafka we wnęce za schodami.
+// - Kryjówki: szafa w sypialni, szafa w pokoju dziecka, szafa w jadalni i w piwnicy (prysznic to zwykły prysznic, nie kryjówka).
 // - Wynik: Houses/BlenderHouse_01..03 i scena Scenes/Game_BlenderHouse.unity. Stara wersja (Build Game) zostaje.
 //
 // Układ modelu (metry, x = wschód, z = w głąb domu, front z drzwiami przy z = 0):
@@ -21,7 +21,7 @@ using UnityEngine;
 
 public static partial class HouseBlockoutBuilder
 {
-    const string ModelPath = Root + "/Art/Models/House/house.fbx";
+    const string ModelPath = Root + "/Art/Models/House/house2.fbx";
     const string ModelScenePath = SceneDir + "/Game_BlenderHouse.unity";
     // Teren w modelu jest schodkowy: podjazd i garaż w piwnicy ~2,6 m pod parterem,
     // a ogródek przed werandą (bałwan, schody) ~1,4 m pod parterem.
@@ -35,7 +35,7 @@ public static partial class HouseBlockoutBuilder
     static readonly string[] ModelNoCollider =
     {
         "Lampki", "Gwiazda", "Bombki", "Lancuch", "Okucia", "Girlanda", "Skarpety", "Swiece", "Stroik", "Wieniec",
-        "Dekoracja", "Dywan", "Plane.", "Cube", "Sypialnia1_Szafa", "Sypialnia2_Szafa", "Lazienka1_Prysznic",
+        "Dekoracja", "Dywan", "Plane.", "Cube", "Sypialnia1_Szafa", "Sypialnia2_Szafa",
     };
 
     // (obiekt z modelu, do którego się przyczepiamy – wtedy pos to przesunięcie od środka jego wierzchu; obrót)
@@ -194,6 +194,7 @@ public static partial class HouseBlockoutBuilder
         ("Drewno", "Wood098", 1f, Color.white),
         ("Drewno_Jasne", "Wood098", 1f, Color.white),
         ("Drewno_Schody", "Wood098", 1f, new Color(0.8f, 0.65f, 0.5f)),
+        ("Drewno_Stopnice", "Wood098", 1f, new Color(0.8f, 0.65f, 0.5f)),
         ("Drewno_Konstrukcyjne", "Wood098", 1f, new Color(0.75f, 0.6f, 0.45f)),
         ("Drewno_Laty", "Wood098", 1f, new Color(0.75f, 0.6f, 0.45f)),
         ("Drewno_Ciemne", "Wood098", 1f, new Color(0.45f, 0.3f, 0.2f)),
@@ -237,11 +238,15 @@ public static partial class HouseBlockoutBuilder
             mat.SetTextureScale("_BaseMap", new Vector2(tiling, tiling));
             EditorUtility.SetDirty(mat);
 
-            var id = new AssetImporter.SourceAssetIdentifier(typeof(Material), name);
-            if (!map.TryGetValue(id, out var current) || current != mat)
+            // Blender przy kopiowaniu obiektów robi duplikaty materiałów ("Tynk_Wewnetrzny.001") – ta sama tekstura
+            foreach (var srcName in new[] { name, name + ".001", name + ".002" })
             {
-                imp.AddRemap(id, mat);
-                changed = true;
+                var id = new AssetImporter.SourceAssetIdentifier(typeof(Material), srcName);
+                if (!map.TryGetValue(id, out var current) || current != mat)
+                {
+                    imp.AddRemap(id, mat);
+                    changed = true;
+                }
             }
         }
         // szyby przezroczyste – widać przez okna, nie rzucają cienia
@@ -320,7 +325,7 @@ public static partial class HouseBlockoutBuilder
         setup.timeLimit = Mathf.Round(seconds / 5f) * 5f;
 
         var bounds = PlaceModel(house);
-        ModelStairwell(house);
+        // bez dobudowanych ścian klatki schodowej – nowy model ma własne ściany i balustrady
         ModelBlockers(house);
         ModelHideSpots(house, props);
         modelSlots = new List<(string anchor, Vector3 pos, float rot)>(ModelItemSlots);
@@ -409,7 +414,6 @@ public static partial class HouseBlockoutBuilder
         var g = Group("HideSpots", house);
         ModelHideSpot(g, "Hide_MasterWardrobe", new Vector3(1.87f, U, 9.34f), new Vector3(1.94f, 2.15f, 0.68f), 180);
         ModelHideSpot(g, "Hide_KidWardrobe", new Vector3(5.85f, U, 3.35f), new Vector3(1.34f, 2.1f, 0.64f), 90);
-        ModelHideSpot(g, "Hide_Shower", new Vector3(9.21f, 0f, 6.74f), new Vector3(0.96f, 2.05f, 0.96f), -90);
         // na parterze w modelu nie ma szafy – stawiamy szafę w rogu jadalni (z dala od wejścia na schody) i drugą w piwnicy
         Hideable(Place(props["Closet"], g, new Vector3(6.2f, 0f, 0.66f), 0), 0.9f);
         Hideable(Place(props["Closet"], g, new Vector3(9.33f, Basement, 5.0f), -90), 0.9f);
@@ -516,19 +520,7 @@ public static partial class HouseBlockoutBuilder
             BuildLaser("Laser_" + i, hz, a, b, blink);
         }
 
-        foreach (int i in V.creaks)
-        {
-            var (c, size) = ModelCreakSpots[i];
-            var go = new GameObject("CreakyFloor_" + i);
-            go.transform.SetParent(hz, false);
-            go.transform.localPosition = c + Vector3.up * 0.3f;
-            var bc = go.AddComponent<BoxCollider>();
-            bc.isTrigger = true;
-            bc.size = new Vector3(size.x, 0.6f, size.y);
-            go.AddComponent<CreakyFloor>();
-            Box("Boards", go.transform, new Vector3(0, -0.294f, 0), new Vector3(size.x, 0.012f, size.y), mCreaky);
-            SetLayer(go, IgnoreRaycast);
-        }
+        // skrzypiące deski (maty na podłodze) usunięte – były niezrozumiałe dla graczy
 
         foreach (int i in V.vases)
             Place(props["Vase"], hz, ModelVaseSpots[i], i * 37f).name = "Vase_" + i;

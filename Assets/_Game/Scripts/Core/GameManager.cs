@@ -21,7 +21,6 @@ namespace SantaHeist
         public int pointsListItem = 100;
         public int pointsExtraItem = 25;
         public int pointsCompleteList = 200;
-        public int pointsPerSecondLeft = 5;
         public int pointsPerGift = 50;
         public int alarmPenalty = 50;
 
@@ -320,14 +319,12 @@ namespace SantaHeist
             int listGot = House.shoppingList.Count(IsStolen);
             int extras = Sack.Count(s => !IsOnList(s.itemId));
             bool complete = listGot == listTotal;
-            int secs = Mathf.FloorToInt(TimeLeft);
 
             Breakdown.Clear();
             int score = 0;
             score += Line($"Z listy: {listGot}/{listTotal} × {pointsListItem}", listGot * pointsListItem);
             if (extras > 0) score += Line($"Spoza listy: {extras} × {pointsExtraItem}", extras * pointsExtraItem);
             if (complete) score += Line("Komplet listy", pointsCompleteList);
-            score += Line($"Zapas czasu: {secs} s × {pointsPerSecondLeft}", secs * pointsPerSecondLeft);
             if (DeliveredCount > 0)
                 score += Line($"Oddane prezenty: {DeliveredCount} × {pointsPerGift}", DeliveredCount * pointsPerGift);
             if (Alarms > 0) score += Line($"Alarmy: {Alarms} × −{alarmPenalty}", -Alarms * alarmPenalty);

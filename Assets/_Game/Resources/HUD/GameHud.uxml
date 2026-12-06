@@ -26,10 +26,10 @@
              =============================================================== -->
         <ui:VisualElement name="layer-playing" class="playing-layer hidden" picking-mode="Ignore">
 
-            <!-- Closet peek slit / interior -->
+            <!-- Closet peek slit (pionowa szpara między drzwiami szafy) / interior -->
             <ui:VisualElement name="closet-slit" class="closet-slit-layer hidden" picking-mode="Ignore">
-                <ui:VisualElement class="closet-blind closet-blind--top" picking-mode="Ignore" />
-                <ui:VisualElement class="closet-blind closet-blind--bottom" picking-mode="Ignore" />
+                <ui:VisualElement class="closet-blind closet-blind--left" picking-mode="Ignore" />
+                <ui:VisualElement class="closet-blind closet-blind--right" picking-mode="Ignore" />
             </ui:VisualElement>
 
             <ui:VisualElement name="closet-dark" class="closet-dark-layer hidden" picking-mode="Ignore">
