@@ -265,7 +265,7 @@
                         <ui:Label text="WRÓĆ DO GRY" class="hud-btn-label" picking-mode="Ignore" />
                     </ui:Button>
                     <ui:Button name="btn-pause-restart" class="hud-btn hud-btn--pine">
-                        <ui:Label text="ZACZNIJ OD NOWA" class="hud-btn-label" picking-mode="Ignore" />
+                        <ui:Label text="POWTÓRZ POZIOM" class="hud-btn-label" picking-mode="Ignore" />
                     </ui:Button>
                     <ui:Button name="btn-pause-menu" class="hud-btn hud-btn--last">
                         <ui:Label text="MENU GŁÓWNE" class="hud-btn-label" picking-mode="Ignore" />

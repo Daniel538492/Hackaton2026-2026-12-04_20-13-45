@@ -22,6 +22,7 @@ namespace SantaHeist
         readonly List<Object> createdAssets = new List<Object>();
         readonly List<Light> twinkleLights = new List<Light>();
         readonly List<float> twinkleBase = new List<float>();
+        readonly List<GameObject> hiddenGardenObjects = new List<GameObject>();
 
         ParticleSystem.Particle[] particleBuffer = new ParticleSystem.Particle[2048];
         Material sharedSnowMat;
@@ -65,6 +66,7 @@ namespace SantaHeist
                 houseBounds = newBounds;
                 groundY = newGroundY;
                 UpdateExclusionBounds();
+                SyncGardenClearance();
                 ApplyAtmosphere();
                 return;
             }
@@ -74,6 +76,7 @@ namespace SantaHeist
             houseBounds = newBounds;
             groundY = newGroundY;
             UpdateExclusionBounds();
+            SyncGardenClearance();
 
             root = new GameObject("WinterWindowScenery");
             root.transform.SetParent(transform, false);
@@ -189,6 +192,31 @@ namespace SantaHeist
             const float padXZ = 0.90f;
             exclMin = new Vector3(houseBounds.min.x - padXZ, houseBounds.min.y - 3f, houseBounds.min.z - padXZ);
             exclMax = new Vector3(houseBounds.max.x + padXZ, houseBounds.max.y + 1.8f, houseBounds.max.z + padXZ);
+        }
+
+        void SyncGardenClearance()
+        {
+            // Przywróć wcześniej ukryte elementy ogrodu (np. przy restarcie gry do Domu 1)
+            for (int i = 0; i < hiddenGardenObjects.Count; i++)
+                if (hiddenGardenObjects[i] != null) hiddenGardenObjects[i].SetActive(true);
+            hiddenGardenObjects.Clear();
+
+            var garden = GameObject.Find("Environment/Garden") ?? GameObject.Find("Garden");
+            if (garden == null) return;
+
+            // Ukryj drzewa/ozdoby ogrodu kolidujące z większą bryłą domu (np. garaż w Domu 2: X 11..15.6)
+            float minX = houseBounds.min.x - 0.35f, maxX = houseBounds.max.x + 0.35f;
+            float minZ = houseBounds.min.z - 0.35f, maxZ = houseBounds.max.z + 0.35f;
+            foreach (Transform child in garden.transform)
+            {
+                if (!child.gameObject.activeSelf) continue;
+                Vector3 p = child.position;
+                if (p.x >= minX && p.x <= maxX && p.z >= minZ && p.z <= maxZ)
+                {
+                    child.gameObject.SetActive(false);
+                    hiddenGardenObjects.Add(child.gameObject);
+                }
+            }
         }
 
         static Bounds ComputeHouseBounds(Transform houseRoot)

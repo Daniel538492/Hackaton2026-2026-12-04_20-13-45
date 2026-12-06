@@ -59,6 +59,8 @@ namespace SantaHeist
                 case "ToyDrone": return "Dron";
                 case "Telescope": return "Teleskop";
                 case "Crown": return "Korona";
+                case "BirchRod": return "Rózga";
+                case "GiftBox": return "Prezent";
 
                 default: return id;
             }

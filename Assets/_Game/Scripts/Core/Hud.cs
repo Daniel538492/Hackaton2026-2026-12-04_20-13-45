@@ -265,7 +265,7 @@ namespace SantaHeist
         {
             BindMouseOnlyButton(btnIntroStart, OnIntroStartClicked);
             BindMouseOnlyButton(btnPauseResume, OnPauseResumeClicked);
-            BindMouseOnlyButton(btnPauseRestart, OnRestartClicked);
+            BindMouseOnlyButton(btnPauseRestart, OnPauseRestartClicked);
             BindMouseOnlyButton(btnPauseMenu, OnBackToMenuClicked);
             if (pauseSliderSens != null)
             {
@@ -276,7 +276,7 @@ namespace SantaHeist
                 pauseSliderSens.RegisterValueChangedCallback(OnPauseSensitivityChanged);
             }
             BindMouseOnlyButton(btnHouseDoneNext, OnHouseDoneNextClicked);
-            BindMouseOnlyButton(btnEndRestart, OnRestartClicked);
+            BindMouseOnlyButton(btnEndRestart, OnEndRestartClicked);
             BindMouseOnlyButton(btnEndMenu, OnBackToMenuClicked);
         }
 
@@ -291,11 +291,11 @@ namespace SantaHeist
         {
             if (btnIntroStart != null) btnIntroStart.clicked -= OnIntroStartClicked;
             if (btnPauseResume != null) btnPauseResume.clicked -= OnPauseResumeClicked;
-            if (btnPauseRestart != null) btnPauseRestart.clicked -= OnRestartClicked;
+            if (btnPauseRestart != null) btnPauseRestart.clicked -= OnPauseRestartClicked;
             if (btnPauseMenu != null) btnPauseMenu.clicked -= OnBackToMenuClicked;
             if (pauseSliderSens != null) pauseSliderSens.UnregisterValueChangedCallback(OnPauseSensitivityChanged);
             if (btnHouseDoneNext != null) btnHouseDoneNext.clicked -= OnHouseDoneNextClicked;
-            if (btnEndRestart != null) btnEndRestart.clicked -= OnRestartClicked;
+            if (btnEndRestart != null) btnEndRestart.clicked -= OnEndRestartClicked;
             if (btnEndMenu != null) btnEndMenu.clicked -= OnBackToMenuClicked;
         }
 
@@ -714,7 +714,9 @@ namespace SantaHeist
                 : (string.IsNullOrEmpty(gm.EndReason) ? "Zostałeś złapany!" : gm.EndReason);
 
             endScore.text = $"{gm.TotalScore} pkt";
-            btnEndRestartLabel.text = victory ? "ZAGRAJ JESZCZE RAZ" : "ZAGRAJ OD NOWA";
+            btnEndRestartLabel.text = victory
+                ? "ZAGRAJ JESZCZE RAZ"
+                : (gm.HouseIndex > 0 ? $"POWTÓRZ POZIOM (DOM {gm.HouseIndex + 1})" : "POWTÓRZ POZIOM");
         }
 
         // =====================================================================
@@ -740,10 +742,18 @@ namespace SantaHeist
             if (gm != null) gm.ResumeGame();
         }
 
-        void OnRestartClicked()
+        void OnPauseRestartClicked()
         {
             var gm = GameManager.I;
-            if (gm != null) gm.RestartGame();
+            if (gm != null) gm.RestartCurrentLevel();
+        }
+
+        void OnEndRestartClicked()
+        {
+            var gm = GameManager.I;
+            if (gm == null) return;
+            if (gm.State == GameState.Victory) gm.RestartGame();
+            else gm.RestartCurrentLevel();
         }
 
         void OnHouseDoneNextClicked()

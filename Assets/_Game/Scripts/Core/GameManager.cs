@@ -57,17 +57,28 @@ namespace SantaHeist
             get
             {
                 if (Time.unscaledTime < messageUntil) return message;
-                if (State == GameState.Playing && DeliveringBirchRod && !Delivered)
-                    return House != null && House.GetComponent<RandomTree>() != null
-                        ? "Najpierw znajdź choinkę i połóż pod nią rózgę!"
-                        : "Najpierw połóż rózgę pod choinką!";
+                if (State == GameState.Playing && !Delivered)
+                {
+                    bool randomTree = House != null && House.GetComponent<RandomTree>() != null;
+                    if (DeliveringBirchRod)
+                        return randomTree
+                            ? "Najpierw znajdź choinkę i połóż pod nią rózgę!"
+                            : "Najpierw połóż rózgę pod choinką!";
+                    return randomTree
+                        ? "Najpierw znajdź choinkę i połóż pod nią prezenty!"
+                        : "Najpierw połóż prezenty pod choinką!";
+                }
                 return null;
             }
         }
 
         GameObject houseInstance;
         Transform sackHolder;
+        Transform checkpointHolder;
         WinterWindowScenery windowScenery;
+
+        int checkpointHouseIndex;
+        int checkpointTotalScore;
 
         public bool IsOnList(string id) => House != null && House.shoppingList.Contains(id);
         public bool IsStolen(string id) => Sack.Any(s => s.itemId == id);
@@ -78,6 +89,8 @@ namespace SantaHeist
             I = this;
             sackHolder = new GameObject("Sack").transform;
             sackHolder.SetParent(transform, false);
+            checkpointHolder = new GameObject("CheckpointDeliveries").transform;
+            checkpointHolder.SetParent(transform, false);
             if (GetComponent<MusicManager>() == null)
                 gameObject.AddComponent<MusicManager>();
             windowScenery = GetComponent<WinterWindowScenery>();
@@ -97,7 +110,7 @@ namespace SantaHeist
 
         void Start() => ResetGame(true);
 
-        void ResetGame(bool playOpening = false)
+        void ClearActiveAnimations()
         {
             if (Cutscene != null)
             {
@@ -117,14 +130,20 @@ namespace SantaHeist
                 Destroy(ExitAnim);
                 ExitAnim = null;
             }
+        }
+
+        void ResetGame(bool playOpening = false)
+        {
+            ClearActiveAnimations();
             Time.timeScale = 1f;
             Paused = false;
             TotalScore = 0;
             Sack.Clear();
             ToDeliver.Clear();
             foreach (Transform t in sackHolder) Destroy(t.gameObject);
+            foreach (Transform t in checkpointHolder) Destroy(t.gameObject);
             ToDeliver.Add(CreateBirchRod());
-            LoadHouse(0);
+            LoadHouse(0, saveCheckpoint: true);
             player.ControlEnabled = false;
             SetCursor(false);
 
@@ -136,6 +155,59 @@ namespace SantaHeist
             else
             {
                 BeginSpawning();
+            }
+        }
+
+        /// Wznawia rozgrywkę od checkpointu bieżącego poziomu (zachowuje wynik z poprzednich domów i prezenty do oddania).
+        public void RestartCurrentLevel()
+        {
+            ClearActiveAnimations();
+            Time.timeScale = 1f;
+            Paused = false;
+            TotalScore = checkpointTotalScore;
+            Sack.Clear();
+            ToDeliver.Clear();
+            foreach (Transform t in sackHolder) Destroy(t.gameObject);
+
+            // Odtwórz dokładne prezenty/rózgę zapisane przy wejściu na ten poziom
+            foreach (Transform tmpl in checkpointHolder)
+            {
+                var clone = Instantiate(tmpl.gameObject, sackHolder, false);
+                clone.name = tmpl.name;
+                clone.SetActive(false);
+                var st = clone.GetComponent<Stealable>();
+                if (st != null)
+                {
+                    st.delivered = false;
+                    ToDeliver.Add(st);
+                }
+            }
+
+            if (checkpointHouseIndex == 0 && ToDeliver.Count == 0)
+                ToDeliver.Add(CreateBirchRod());
+
+            int idx = Mathf.Clamp(checkpointHouseIndex, 0, Mathf.Max(0, HouseCount - 1));
+            LoadHouse(idx, saveCheckpoint: false);
+            player.ControlEnabled = false;
+            SetCursor(false);
+            BeginSpawning();
+        }
+
+        void SaveCheckpoint(int index)
+        {
+            checkpointHouseIndex = index;
+            checkpointTotalScore = TotalScore;
+            foreach (Transform t in checkpointHolder) Destroy(t.gameObject);
+
+            for (int i = 0; i < ToDeliver.Count; i++)
+            {
+                var src = ToDeliver[i];
+                if (src == null) continue;
+                var clone = Instantiate(src.gameObject, checkpointHolder, false);
+                clone.name = src.gameObject.name;
+                clone.SetActive(false);
+                var st = clone.GetComponent<Stealable>();
+                if (st != null) st.delivered = false;
             }
         }
 
@@ -260,7 +332,7 @@ namespace SantaHeist
 
         // ------------------------------------------------------------------ domy
 
-        void LoadHouse(int index)
+        void LoadHouse(int index, bool saveCheckpoint = true)
         {
             if (houseInstance)
             {
@@ -274,14 +346,21 @@ namespace SantaHeist
             House = houseInstance.GetComponent<HouseSetup>();
 
             Physics.SyncTransforms();
+            HouseNav.Build(houseInstance.transform);
             GiftRandomizer.RandomizeHouse(House, houseInstance.transform);
             Physics.SyncTransforms();
-            HouseNav.Build(houseInstance.transform);
             if (windowScenery != null)
                 windowScenery.ConfigureForHouse(houseInstance.transform);
 
             Sack.Clear();
             DeliveringBirchRod = index == 0 && ToDeliver.Any(s => s != null && s.itemId == "BirchRod");
+            // Na drugim poziomie (i kolejnych) pod choinkę zawsze kładziemy prezenty – jeśli worek z 1. domu był pusty,
+            // dajemy 3 zapakowane pudełka prezentowe.
+            if (index > 0 && ToDeliver.Count == 0)
+            {
+                for (int g = 0; g < 3; g++) ToDeliver.Add(CreateFallbackGiftBox(g));
+            }
+            if (saveCheckpoint) SaveCheckpoint(index);
             Delivered = ToDeliver.Count == 0;
             DeliveredCount = 0;
             Alarms = 0;
@@ -595,6 +674,67 @@ namespace SantaHeist
                 bow.transform.localScale = new Vector3(0.056f, 0.026f, 0.030f);
                 bow.GetComponent<Renderer>().sharedMaterial = mRibbon;
             }
+
+            root.SetActive(false);
+            return st;
+        }
+
+        Stealable CreateFallbackGiftBox(int variant)
+        {
+            var root = new GameObject($"GiftBox_{variant}");
+            root.transform.SetParent(sackHolder, false);
+            var st = root.AddComponent<Stealable>();
+            st.itemId = "GiftBox";
+
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            Color[] boxColors =
+            {
+                new Color(0.82f, 0.12f, 0.16f),
+                new Color(0.14f, 0.56f, 0.26f),
+                new Color(0.16f, 0.38f, 0.80f),
+            };
+            Color[] ribbonColors =
+            {
+                new Color(0.96f, 0.78f, 0.22f),
+                new Color(0.92f, 0.18f, 0.20f),
+                new Color(0.96f, 0.96f, 0.98f),
+            };
+
+            var mBox = new Material(shader);
+            mBox.SetColor("_BaseColor", boxColors[variant % boxColors.Length]);
+            mBox.SetFloat("_Smoothness", 0.30f);
+
+            var mRib = new Material(shader);
+            mRib.SetColor("_BaseColor", ribbonColors[variant % ribbonColors.Length]);
+            mRib.SetFloat("_Smoothness", 0.55f);
+
+            Vector3 sz = variant == 0 ? new Vector3(0.36f, 0.28f, 0.36f)
+                : variant == 1 ? new Vector3(0.42f, 0.22f, 0.30f)
+                : new Vector3(0.30f, 0.34f, 0.30f);
+
+            var visual = new GameObject("Visual").transform;
+            visual.SetParent(root.transform, false);
+
+            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(box.GetComponent<Collider>());
+            box.transform.SetParent(visual, false);
+            box.transform.localPosition = new Vector3(0f, sz.y * 0.5f, 0f);
+            box.transform.localScale = sz;
+            box.GetComponent<Renderer>().sharedMaterial = mBox;
+
+            var ribA = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(ribA.GetComponent<Collider>());
+            ribA.transform.SetParent(visual, false);
+            ribA.transform.localPosition = new Vector3(0f, sz.y * 0.5f, 0f);
+            ribA.transform.localScale = new Vector3(sz.x + 0.012f, sz.y + 0.012f, 0.055f);
+            ribA.GetComponent<Renderer>().sharedMaterial = mRib;
+
+            var ribB = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(ribB.GetComponent<Collider>());
+            ribB.transform.SetParent(visual, false);
+            ribB.transform.localPosition = new Vector3(0f, sz.y * 0.5f, 0f);
+            ribB.transform.localScale = new Vector3(0.055f, sz.y + 0.012f, sz.z + 0.012f);
+            ribB.GetComponent<Renderer>().sharedMaterial = mRib;
 
             root.SetActive(false);
             return st;

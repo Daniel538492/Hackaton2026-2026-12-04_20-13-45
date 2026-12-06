@@ -5775,7 +5775,6 @@ MonoBehaviour:
   housePrefabs:
   - {fileID: 6023772073076876396, guid: a726591dcfa544ff693b38180ec8ae16, type: 3}
   - {fileID: 8404235391506495001, guid: b39c97b24be8e44999938d23b8313941, type: 3}
-  - {fileID: 6927269659740550096, guid: d1156ded7d1614e4dbf34d52b7890409, type: 3}
   player: {fileID: 1468890109}
   introDuration: 5
   pointsListItem: 100

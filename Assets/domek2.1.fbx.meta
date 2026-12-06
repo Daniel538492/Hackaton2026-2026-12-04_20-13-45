@@ -1,0 +1,841 @@
+fileFormatVersion: 2
+guid: a16b8c7d2e38a4c69b26245d55e6a8bd
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beton_Schody
+    second: {fileID: 2100000, guid: 5af0f58d52feb4b2095988e8d55b21f8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beton_Schody.001
+    second: {fileID: 2100000, guid: 5af0f58d52feb4b2095988e8d55b21f8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beton_Schody.002
+    second: {fileID: 2100000, guid: 5af0f58d52feb4b2095988e8d55b21f8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beton_Schody.003
+    second: {fileID: 2100000, guid: 5af0f58d52feb4b2095988e8d55b21f8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bombka_Czerwona
+    second: {fileID: 2100000, guid: af42ca7a313b5417e8c7aa57f1ec7610, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bombka_Czerwona.001
+    second: {fileID: 2100000, guid: af42ca7a313b5417e8c7aa57f1ec7610, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bombka_Czerwona.002
+    second: {fileID: 2100000, guid: af42ca7a313b5417e8c7aa57f1ec7610, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bombka_Czerwona.003
+    second: {fileID: 2100000, guid: af42ca7a313b5417e8c7aa57f1ec7610, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bombka_Zlota
+    second: {fileID: 2100000, guid: 399e2db4e3eef4b32961e2947999e9c5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bombka_Zlota.001
+    second: {fileID: 2100000, guid: 399e2db4e3eef4b32961e2947999e9c5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bombka_Zlota.002
+    second: {fileID: 2100000, guid: 399e2db4e3eef4b32961e2947999e9c5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bombka_Zlota.003
+    second: {fileID: 2100000, guid: 399e2db4e3eef4b32961e2947999e9c5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Brama_Biala
+    second: {fileID: 2100000, guid: 7524d4cb1b3034b67b66c490750d26c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Brama_Biala.001
+    second: {fileID: 2100000, guid: 7524d4cb1b3034b67b66c490750d26c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Brama_Biala.002
+    second: {fileID: 2100000, guid: 7524d4cb1b3034b67b66c490750d26c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Brama_Biala.003
+    second: {fileID: 2100000, guid: 7524d4cb1b3034b67b66c490750d26c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cegla_Komin
+    second: {fileID: 2100000, guid: 843a3fe3a64e14f35ba51b39fb995125, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cegla_Komin.001
+    second: {fileID: 2100000, guid: 843a3fe3a64e14f35ba51b39fb995125, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cegla_Komin.002
+    second: {fileID: 2100000, guid: 843a3fe3a64e14f35ba51b39fb995125, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cegla_Komin.003
+    second: {fileID: 2100000, guid: 843a3fe3a64e14f35ba51b39fb995125, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ceramika
+    second: {fileID: 2100000, guid: 03de14a3fffb74927bb49d7a6fe26f3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ceramika.001
+    second: {fileID: 2100000, guid: 03de14a3fffb74927bb49d7a6fe26f3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ceramika.002
+    second: {fileID: 2100000, guid: 03de14a3fffb74927bb49d7a6fe26f3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ceramika.003
+    second: {fileID: 2100000, guid: 03de14a3fffb74927bb49d7a6fe26f3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ceramika_Biala
+    second: {fileID: 2100000, guid: ca012c1227b3b41d5843e58e03ee1a29, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ceramika_Biala.001
+    second: {fileID: 2100000, guid: ca012c1227b3b41d5843e58e03ee1a29, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ceramika_Biala.002
+    second: {fileID: 2100000, guid: ca012c1227b3b41d5843e58e03ee1a29, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ceramika_Biala.003
+    second: {fileID: 2100000, guid: ca012c1227b3b41d5843e58e03ee1a29, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chrom
+    second: {fileID: 2100000, guid: 949e5cb5235ae4ebab6cf80848420aed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chrom.001
+    second: {fileID: 2100000, guid: 949e5cb5235ae4ebab6cf80848420aed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chrom.002
+    second: {fileID: 2100000, guid: 949e5cb5235ae4ebab6cf80848420aed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chrom.003
+    second: {fileID: 2100000, guid: 949e5cb5235ae4ebab6cf80848420aed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno
+    second: {fileID: 2100000, guid: b1d6cb8b693e84317bb284b3e870c118, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno.001
+    second: {fileID: 2100000, guid: b1d6cb8b693e84317bb284b3e870c118, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno.002
+    second: {fileID: 2100000, guid: b1d6cb8b693e84317bb284b3e870c118, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno.003
+    second: {fileID: 2100000, guid: b1d6cb8b693e84317bb284b3e870c118, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Biale_Trim
+    second: {fileID: 2100000, guid: 98d113462d75a4b20869a9b6894dc79e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Biale_Trim.001
+    second: {fileID: 2100000, guid: 98d113462d75a4b20869a9b6894dc79e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Biale_Trim.002
+    second: {fileID: 2100000, guid: 98d113462d75a4b20869a9b6894dc79e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Biale_Trim.003
+    second: {fileID: 2100000, guid: 98d113462d75a4b20869a9b6894dc79e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Meble
+    second: {fileID: 2100000, guid: 86087cf29bdf146c2a6ac3fe489b4c3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Meble.001
+    second: {fileID: 2100000, guid: 86087cf29bdf146c2a6ac3fe489b4c3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Meble.002
+    second: {fileID: 2100000, guid: 86087cf29bdf146c2a6ac3fe489b4c3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Meble.003
+    second: {fileID: 2100000, guid: 86087cf29bdf146c2a6ac3fe489b4c3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Podloga
+    second: {fileID: 2100000, guid: bc49570c711cd4feb8762f52ace44330, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Podloga.001
+    second: {fileID: 2100000, guid: bc49570c711cd4feb8762f52ace44330, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Podloga.002
+    second: {fileID: 2100000, guid: bc49570c711cd4feb8762f52ace44330, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Podloga.003
+    second: {fileID: 2100000, guid: bc49570c711cd4feb8762f52ace44330, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Schody
+    second: {fileID: 2100000, guid: 451693a64ebc54630ae73542aa692cd9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Schody.001
+    second: {fileID: 2100000, guid: 451693a64ebc54630ae73542aa692cd9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Schody.002
+    second: {fileID: 2100000, guid: 451693a64ebc54630ae73542aa692cd9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Schody.003
+    second: {fileID: 2100000, guid: 451693a64ebc54630ae73542aa692cd9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Stopnice
+    second: {fileID: 2100000, guid: 01840338a1f94456894e9dc3e42e3915, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Stopnice.001
+    second: {fileID: 2100000, guid: 01840338a1f94456894e9dc3e42e3915, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Stopnice.002
+    second: {fileID: 2100000, guid: 01840338a1f94456894e9dc3e42e3915, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Stopnice.003
+    second: {fileID: 2100000, guid: 01840338a1f94456894e9dc3e42e3915, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Weranda
+    second: {fileID: 2100000, guid: 2299ef93b7bf0461c93669ce5916fa02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Weranda.001
+    second: {fileID: 2100000, guid: 2299ef93b7bf0461c93669ce5916fa02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Weranda.002
+    second: {fileID: 2100000, guid: 2299ef93b7bf0461c93669ce5916fa02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drewno_Weranda.003
+    second: {fileID: 2100000, guid: 2299ef93b7bf0461c93669ce5916fa02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drzwi_Wejsciowe_Czerwone
+    second: {fileID: 2100000, guid: c4e661ff59fae4a769ed64b3bcfe3fd4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drzwi_Wejsciowe_Czerwone.001
+    second: {fileID: 2100000, guid: c4e661ff59fae4a769ed64b3bcfe3fd4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drzwi_Wejsciowe_Czerwone.002
+    second: {fileID: 2100000, guid: c4e661ff59fae4a769ed64b3bcfe3fd4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drzwi_Wejsciowe_Czerwone.003
+    second: {fileID: 2100000, guid: c4e661ff59fae4a769ed64b3bcfe3fd4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gont_Dachowy
+    second: {fileID: 2100000, guid: 63a0e90216fba403bba943cb06a7679b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gont_Dachowy.001
+    second: {fileID: 2100000, guid: 63a0e90216fba403bba943cb06a7679b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gont_Dachowy.002
+    second: {fileID: 2100000, guid: 63a0e90216fba403bba943cb06a7679b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gont_Dachowy.003
+    second: {fileID: 2100000, guid: 63a0e90216fba403bba943cb06a7679b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kamien_Blat
+    second: {fileID: 2100000, guid: c7d40633f0c6a4b589b21d79922faee7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kamien_Blat.001
+    second: {fileID: 2100000, guid: c7d40633f0c6a4b589b21d79922faee7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kamien_Blat.002
+    second: {fileID: 2100000, guid: c7d40633f0c6a4b589b21d79922faee7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kamien_Blat.003
+    second: {fileID: 2100000, guid: c7d40633f0c6a4b589b21d79922faee7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kamien_Fundament
+    second: {fileID: 2100000, guid: 6a54118fe07c74c86954883e785c0050, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kamien_Fundament.001
+    second: {fileID: 2100000, guid: 6a54118fe07c74c86954883e785c0050, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kamien_Fundament.002
+    second: {fileID: 2100000, guid: 6a54118fe07c74c86954883e785c0050, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Kamien_Fundament.003
+    second: {fileID: 2100000, guid: 6a54118fe07c74c86954883e785c0050, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal
+    second: {fileID: 2100000, guid: 5d70051532311480582fb8f0dce2fd35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal.001
+    second: {fileID: 2100000, guid: 5d70051532311480582fb8f0dce2fd35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal.002
+    second: {fileID: 2100000, guid: 5d70051532311480582fb8f0dce2fd35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal.003
+    second: {fileID: 2100000, guid: 5d70051532311480582fb8f0dce2fd35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal_Ciemny
+    second: {fileID: 2100000, guid: 17490332764364c4598c98b99d1c3499, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal_Ciemny.001
+    second: {fileID: 2100000, guid: 17490332764364c4598c98b99d1c3499, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal_Ciemny.002
+    second: {fileID: 2100000, guid: 17490332764364c4598c98b99d1c3499, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal_Ciemny.003
+    second: {fileID: 2100000, guid: 17490332764364c4598c98b99d1c3499, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal_Stal
+    second: {fileID: 2100000, guid: be287f8df30bb45b1b851d2524a208f2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal_Stal.001
+    second: {fileID: 2100000, guid: be287f8df30bb45b1b851d2524a208f2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal_Stal.002
+    second: {fileID: 2100000, guid: be287f8df30bb45b1b851d2524a208f2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Metal_Stal.003
+    second: {fileID: 2100000, guid: be287f8df30bb45b1b851d2524a208f2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Okiennice_Ciemne
+    second: {fileID: 2100000, guid: 7a074f9f4f82d427e821d58d305ba864, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Okiennice_Ciemne.001
+    second: {fileID: 2100000, guid: 7a074f9f4f82d427e821d58d305ba864, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Okiennice_Ciemne.002
+    second: {fileID: 2100000, guid: 7a074f9f4f82d427e821d58d305ba864, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Okiennice_Ciemne.003
+    second: {fileID: 2100000, guid: 7a074f9f4f82d427e821d58d305ba864, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prezent_Czerwony
+    second: {fileID: 2100000, guid: d56a924d2a2e149549a7032e449c81ca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prezent_Czerwony.001
+    second: {fileID: 2100000, guid: d56a924d2a2e149549a7032e449c81ca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prezent_Czerwony.002
+    second: {fileID: 2100000, guid: d56a924d2a2e149549a7032e449c81ca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prezent_Czerwony.003
+    second: {fileID: 2100000, guid: d56a924d2a2e149549a7032e449c81ca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prezent_Zielony
+    second: {fileID: 2100000, guid: fa6508570925743299b34b812b8f46a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prezent_Zielony.001
+    second: {fileID: 2100000, guid: fa6508570925743299b34b812b8f46a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prezent_Zielony.002
+    second: {fileID: 2100000, guid: fa6508570925743299b34b812b8f46a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prezent_Zielony.003
+    second: {fileID: 2100000, guid: fa6508570925743299b34b812b8f46a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prezent_Zloty
+    second: {fileID: 2100000, guid: 60e19826ea9fa4acc80b746f2ac4b11b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prezent_Zloty.001
+    second: {fileID: 2100000, guid: 60e19826ea9fa4acc80b746f2ac4b11b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prezent_Zloty.002
+    second: {fileID: 2100000, guid: 60e19826ea9fa4acc80b746f2ac4b11b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prezent_Zloty.003
+    second: {fileID: 2100000, guid: 60e19826ea9fa4acc80b746f2ac4b11b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rama_Okienna_Biala
+    second: {fileID: 2100000, guid: 43bdde81f1d664a6eaf1f1f2b2a29745, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rama_Okienna_Biala.001
+    second: {fileID: 2100000, guid: 43bdde81f1d664a6eaf1f1f2b2a29745, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rama_Okienna_Biala.002
+    second: {fileID: 2100000, guid: 43bdde81f1d664a6eaf1f1f2b2a29745, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rama_Okienna_Biala.003
+    second: {fileID: 2100000, guid: 43bdde81f1d664a6eaf1f1f2b2a29745, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Siding_Elewacja
+    second: {fileID: 2100000, guid: 5e5c7718cf03540c4b56f10a38b351a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Siding_Elewacja.001
+    second: {fileID: 2100000, guid: 5e5c7718cf03540c4b56f10a38b351a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Siding_Elewacja.002
+    second: {fileID: 2100000, guid: 5e5c7718cf03540c4b56f10a38b351a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Siding_Elewacja.003
+    second: {fileID: 2100000, guid: 5e5c7718cf03540c4b56f10a38b351a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Swiatlo_Zlote_Emission
+    second: {fileID: 2100000, guid: 859665f1be6fe43428fd9555d4b735da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Swiatlo_Zlote_Emission.001
+    second: {fileID: 2100000, guid: 859665f1be6fe43428fd9555d4b735da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Swiatlo_Zlote_Emission.002
+    second: {fileID: 2100000, guid: 859665f1be6fe43428fd9555d4b735da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Swiatlo_Zlote_Emission.003
+    second: {fileID: 2100000, guid: 859665f1be6fe43428fd9555d4b735da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Swierk_Zielen
+    second: {fileID: 2100000, guid: 35acda70239294e20b1270f675ca36ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Swierk_Zielen.001
+    second: {fileID: 2100000, guid: 35acda70239294e20b1270f675ca36ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Swierk_Zielen.002
+    second: {fileID: 2100000, guid: 35acda70239294e20b1270f675ca36ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Swierk_Zielen.003
+    second: {fileID: 2100000, guid: 35acda70239294e20b1270f675ca36ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Szklo
+    second: {fileID: 2100000, guid: 1c9a604d94ff34e69a019a276409f0e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Szklo_Okienne
+    second: {fileID: 2100000, guid: 603ef395b8d2a4f7cad685dfe09a6fbd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Dywan
+    second: {fileID: 2100000, guid: 887aac1e1760f488bb81c29e8b03f95f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Dywan.001
+    second: {fileID: 2100000, guid: 887aac1e1760f488bb81c29e8b03f95f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Dywan.002
+    second: {fileID: 2100000, guid: 887aac1e1760f488bb81c29e8b03f95f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Dywan.003
+    second: {fileID: 2100000, guid: 887aac1e1760f488bb81c29e8b03f95f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Fotel
+    second: {fileID: 2100000, guid: e6df90f32811c4fff912c42942108342, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Fotel.001
+    second: {fileID: 2100000, guid: e6df90f32811c4fff912c42942108342, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Fotel.002
+    second: {fileID: 2100000, guid: e6df90f32811c4fff912c42942108342, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Fotel.003
+    second: {fileID: 2100000, guid: e6df90f32811c4fff912c42942108342, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Posciel
+    second: {fileID: 2100000, guid: 052624871372046b38747f6213e73379, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Posciel.001
+    second: {fileID: 2100000, guid: 052624871372046b38747f6213e73379, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Posciel.002
+    second: {fileID: 2100000, guid: 052624871372046b38747f6213e73379, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Posciel.003
+    second: {fileID: 2100000, guid: 052624871372046b38747f6213e73379, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Sofa
+    second: {fileID: 2100000, guid: 8cc0cc2ce1b134442bec6b37b4b8b2ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Sofa.001
+    second: {fileID: 2100000, guid: 8cc0cc2ce1b134442bec6b37b4b8b2ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Sofa.002
+    second: {fileID: 2100000, guid: 8cc0cc2ce1b134442bec6b37b4b8b2ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tkanina_Sofa.003
+    second: {fileID: 2100000, guid: 8cc0cc2ce1b134442bec6b37b4b8b2ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tynk_Wewnetrzny
+    second: {fileID: 2100000, guid: f595fbaf356384fef88376836a66c1f8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tynk_Wewnetrzny.001
+    second: {fileID: 2100000, guid: f595fbaf356384fef88376836a66c1f8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tynk_Wewnetrzny.002
+    second: {fileID: 2100000, guid: f595fbaf356384fef88376836a66c1f8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tynk_Wewnetrzny.003
+    second: {fileID: 2100000, guid: f595fbaf356384fef88376836a66c1f8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Zarowka_Emission
+    second: {fileID: 2100000, guid: e862af3ad76d942faaa74a41f56ba155, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Zarowka_Emission.001
+    second: {fileID: 2100000, guid: e862af3ad76d942faaa74a41f56ba155, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Zarowka_Emission.002
+    second: {fileID: 2100000, guid: e862af3ad76d942faaa74a41f56ba155, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Zarowka_Emission.003
+    second: {fileID: 2100000, guid: e862af3ad76d942faaa74a41f56ba155, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

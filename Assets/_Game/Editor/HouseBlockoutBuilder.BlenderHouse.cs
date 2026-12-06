@@ -131,19 +131,41 @@ public static partial class HouseBlockoutBuilder
         var chars = CreateCharacterPrefabs();
         var camPrefab = CreateSecurityCameraPrefab();
 
-        var houses = new GameObject[Variants.Length];
-        for (int v = 0; v < Variants.Length; v++)
+        var housesList = new List<GameObject>();
+
+        // Poziom 1: stary dom (house2.fbx) z mechanikami wariantu 0 (Dom Kowalskich)
+        var h1 = BuildModelHouse(0, props, items, chars, camPrefab);
+        housesList.Add(PrefabUtility.SaveAsPrefabAsset(h1, $"{HouseDir}/BlenderHouse_01.prefab"));
+        Object.DestroyImmediate(h1);
+
+        // Poziom 2: nowy dom (Assets/domek2.1.fbx) z pełnymi mechanikami dawnego poziomu 3 (Dom Wiśniewskich)
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(Model2Path) != null)
         {
-            var h = BuildModelHouse(v, props, items, chars, camPrefab);
-            houses[v] = PrefabUtility.SaveAsPrefabAsset(h, $"{HouseDir}/BlenderHouse_0{v + 1}.prefab");
-            Object.DestroyImmediate(h);
+            PrepareModel2Import();
+            ResetGenerated(Model2MeshDir, Model2GenPath);
+            var h2 = BuildModel2House(Variants[2], props, items, chars, camPrefab);
+            housesList.Add(PrefabUtility.SaveAsPrefabAsset(h2, $"{HouseDir}/BlenderHouse_02.prefab"));
+            Object.DestroyImmediate(h2);
         }
+        else
+        {
+            var h2 = BuildModelHouse(2, props, items, chars, camPrefab);
+            housesList.Add(PrefabUtility.SaveAsPrefabAsset(h2, $"{HouseDir}/BlenderHouse_02.prefab"));
+            Object.DestroyImmediate(h2);
+        }
+
+        // Usuń nieużywany 3. poziom
+        string oldH3 = $"{HouseDir}/BlenderHouse_03.prefab";
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(oldH3) != null)
+            AssetDatabase.DeleteAsset(oldH3);
+
+        var houses = housesList.ToArray();
 
         BuildGameScene(houses, player, new Vector3(1.4f, 0f, 3.7f), ModelGroundY);
         ModelOutdoor(GameObject.Find("Environment").transform);
         EditorSceneManager.SaveScene(scene, ModelScenePath);
         AssetDatabase.SaveAssets();
-        Debug.Log("[SantaHeist] Gotowe: " + ModelScenePath + " + Houses/BlenderHouse_01..03. Wciśnij Play.");
+        Debug.Log("[SantaHeist] Gotowe: " + ModelScenePath + " + Houses/BlenderHouse_01..02 (2 poziomy). Wciśnij Play.");
     }
 
     // Model ma mieć czytelne siatki (MeshCollider i NavMesh w buildzie), bez kamer i świateł z Blendera.
@@ -442,12 +464,15 @@ public static partial class HouseBlockoutBuilder
     static void ModelItems(Transform house, Dictionary<string, GameObject> items, int v, Dictionary<string, Bounds> bounds)
     {
         var g = Group("Stealables", house);
+        int idx = 0;
         for (int i = 0; i < ItemCatalog.Ids.Length; i++)
         {
             string id = ItemCatalog.Ids[i];
-            var slot = modelSlots[(i + v * 4) % modelSlots.Count];
-            var go = Place(items[id], g, ModelSlotPos(slot, bounds), slot.rot);
+            if (!items.TryGetValue(id, out var prefab)) continue;
+            var slot = modelSlots[(idx + v * 4) % modelSlots.Count];
+            var go = Place(prefab, g, ModelSlotPos(slot, bounds), slot.rot);
             go.AddComponent<Stealable>().itemId = id;
+            idx++;
         }
     }
 

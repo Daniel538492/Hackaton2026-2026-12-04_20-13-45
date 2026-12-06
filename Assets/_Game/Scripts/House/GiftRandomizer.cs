@@ -24,32 +24,40 @@ namespace SantaHeist
             var catalog = Resources.Load<GiftCatalogAssets>("GiftCatalogAssets");
             var rng = new System.Random(System.Guid.NewGuid().GetHashCode());
 
-            // 1. Zbierz bazowe miejsca z istniejących przedmiotów Stealable w domu
-            var spots = new List<SpawnSpot>();
+            // 1. Zbierz bazowe, zweryfikowane miejsca z istniejących przedmiotów Stealable w domu
+            var residents = houseRoot.GetComponentsInChildren<Resident>(true);
+            var baseSpots = new List<SpawnSpot>();
+            var fallbackSpots = new List<SpawnSpot>();
             var oldStealables = houseRoot.GetComponentsInChildren<Stealable>(true);
             for (int i = 0; i < oldStealables.Length; i++)
             {
                 var st = oldStealables[i];
                 if (st == null) continue;
-                spots.Add(new SpawnSpot
+                var spot = new SpawnSpot
                 {
                     pos = st.transform.position,
                     yaw = st.transform.eulerAngles.y
-                });
+                };
+                if (IsNearResident(spot.pos, residents, 0.90f))
+                    fallbackSpots.Add(spot);
+                else
+                    baseSpots.Add(spot);
                 st.gameObject.SetActive(false);
                 Object.Destroy(st.gameObject);
             }
 
-            // 2. Dodaj dodatkowe losowe miejsca na powierzchniach mebli w całym domu (utrudnia zapamiętanie lokacji!)
-            CollectExtraFurnitureSpots(house, houseRoot, spots, rng);
+            // 2. Dodaj dodatkowe losowe miejsca na niskich, dostępnych meblach w domu (tylko na wysokości wzroku/rąk)
+            var extraSpots = new List<SpawnSpot>();
+            CollectExtraFurnitureSpots(house, houseRoot, baseSpots, extraSpots, residents, rng);
 
-            if (spots.Count == 0) return;
+            int totalAvailable = baseSpots.Count + extraSpots.Count + fallbackSpots.Count;
+            if (totalAvailable == 0) return;
 
             // 3. Wylosuj nową listę prezentów (shoppingList) z wszystkich 32 pozycji ItemCatalog
             int desiredListCount = house.shoppingList != null && house.shoppingList.Count > 0
                 ? house.shoppingList.Count
                 : 4;
-            desiredListCount = Mathf.Clamp(desiredListCount, 3, Mathf.Min(6, spots.Count));
+            desiredListCount = Mathf.Clamp(desiredListCount, 3, Mathf.Min(6, totalAvailable));
 
             var pool = new List<string>(ItemCatalog.Ids);
             Shuffle(pool, rng);
@@ -58,20 +66,58 @@ namespace SantaHeist
             for (int i = 0; i < desiredListCount; i++)
                 house.shoppingList.Add(pool[i]);
 
-            // 4. Przetasuj miejsca i rozstaw wszystkie prezenty z listy + dodatkowe prezenty-zmyłki!
-            Shuffle(spots, rng);
+            // 4. Najpierw rozstaw WSZYSTKIE przedmioty z listy na pewnych, zweryfikowanych miejscach bazowych!
+            // Dzięki temu żaden przedmiot z listy nie wyląduje w niedostępnym miejscu ani w ciele śpiącego domownika.
+            Shuffle(baseSpots, rng);
+            Shuffle(extraSpots, rng);
+            Shuffle(fallbackSpots, rng);
 
-            int totalToSpawn = Mathf.Min(spots.Count, Mathf.Min(pool.Count, desiredListCount + 9));
+            var orderedSpots = new List<SpawnSpot>(totalAvailable);
+            orderedSpots.AddRange(baseSpots);
+            orderedSpots.AddRange(extraSpots);
+            orderedSpots.AddRange(fallbackSpots);
+
+            int totalToSpawn = Mathf.Min(orderedSpots.Count, Mathf.Min(pool.Count, desiredListCount + 9));
             var itemsGroup = new GameObject("RandomizedGifts").transform;
             itemsGroup.SetParent(houseRoot, true);
 
+            var spawnedIds = new HashSet<string>();
             for (int i = 0; i < totalToSpawn; i++)
             {
                 string id = pool[i];
-                var spot = spots[i];
+                var spot = orderedSpots[i];
                 float yaw = spot.yaw + (float)(rng.NextDouble() * 50.0 - 25.0);
                 SpawnGift(id, spot.pos, yaw, itemsGroup, catalog);
+                spawnedIds.Add(id);
             }
+
+            // 5. Twarda weryfikacja: każdy przedmiot z house.shoppingList MUSI istnieć jako aktywny Stealable z colliderem
+            for (int i = 0; i < house.shoppingList.Count; i++)
+            {
+                string reqId = house.shoppingList[i];
+                if (spawnedIds.Contains(reqId)) continue;
+                Vector3 safePos = orderedSpots.Count > 0
+                    ? orderedSpots[i % orderedSpots.Count].pos + new Vector3(0.25f, 0f, 0.25f)
+                    : (house.playerSpawn != null ? house.playerSpawn.position + house.playerSpawn.forward * 1.4f : Vector3.zero);
+                SpawnGift(reqId, safePos, 0f, itemsGroup, catalog);
+                spawnedIds.Add(reqId);
+            }
+        }
+
+        static bool IsNearResident(Vector3 pos, Resident[] residents, float radius)
+        {
+            if (residents == null) return false;
+            float rSq = radius * radius;
+            for (int i = 0; i < residents.Length; i++)
+            {
+                var res = residents[i];
+                if (res == null) continue;
+                Vector3 rp = res.transform.position;
+                if (Mathf.Abs(rp.y - pos.y) > 1.3f) continue;
+                Vector2 d = new Vector2(rp.x - pos.x, rp.z - pos.z);
+                if (d.sqrMagnitude < rSq) return true;
+            }
+            return false;
         }
 
         // =====================================================================
@@ -91,7 +137,8 @@ namespace SantaHeist
             "chair", "krzeslo", "stool", "bench", "bed", "lozko", "pillow", "cushion"
         };
 
-        static void CollectExtraFurnitureSpots(HouseSetup house, Transform houseRoot, List<SpawnSpot> spots, System.Random rng)
+        static void CollectExtraFurnitureSpots(HouseSetup house, Transform houseRoot, List<SpawnSpot> existingSpots,
+            List<SpawnSpot> outExtraSpots, Resident[] residents, System.Random rng)
         {
             Vector3 spawnPos = house.playerSpawn != null ? house.playerSpawn.position : Vector3.zero;
             Vector3 dropPos = house.giftZone != null ? house.giftZone.transform.position : new Vector3(999, 999, 999);
@@ -127,9 +174,9 @@ namespace SantaHeist
                 var b = col.bounds;
                 // Musi mieć rozsądną powierzchnię blatu (nie za małe, nie cała podłoga/ściana)
                 if (b.size.x < 0.35f || b.size.z < 0.35f || b.size.x > 4.2f || b.size.z > 4.2f) continue;
-                // Wysokość w zasięgu rąk Mikołaja
+                // Maksymalnie 1.25 m wysokości mebla – nigdy na czubku wysokich szaf/regałów poza zasięgiem wzroku
                 float topY = b.max.y;
-                if (b.size.y > 1.75f || b.size.y < 0.20f) continue;
+                if (b.size.y > 1.25f || b.size.y < 0.25f) continue;
 
                 Vector3 probe = new Vector3(
                     b.center.x + (float)(rng.NextDouble() * 0.4 - 0.2) * Mathf.Min(b.size.x, 0.8f),
@@ -144,6 +191,10 @@ namespace SantaHeist
                 Vector3 p = hit.point + Vector3.up * 0.004f;
                 if (Vector3.Distance(p, spawnPos) < 1.8f) continue;
                 if (Vector3.Distance(p, dropPos) < 1.6f) continue;
+                if (IsNearResident(p, residents, 1.25f)) continue;
+
+                // Musi być w zasięgu chodzenia gracza (blisko NavMesha)
+                if (!HouseNav.Sample(p, 1.45f, out _)) continue;
 
                 // Upewnij się, że nad blatem jest wolne miejsce (nie w środku ściany/szafki)
                 if (Physics.CheckSphere(p + Vector3.up * 0.22f, 0.14f, ~(1 << HouseNav.IgnoreRaycastLayer), QueryTriggerInteraction.Ignore))
@@ -154,16 +205,20 @@ namespace SantaHeist
 
             Shuffle(candidates, rng);
             int added = 0;
-            for (int i = 0; i < candidates.Count && added < 14; i++)
+            for (int i = 0; i < candidates.Count && added < 10; i++)
             {
                 var c = candidates[i];
                 bool tooClose = false;
-                for (int j = 0; j < spots.Count; j++)
+                for (int j = 0; j < existingSpots.Count; j++)
                 {
-                    if (Vector3.Distance(spots[j].pos, c.pos) < 0.75f) { tooClose = true; break; }
+                    if (Vector3.Distance(existingSpots[j].pos, c.pos) < 0.75f) { tooClose = true; break; }
+                }
+                for (int j = 0; j < outExtraSpots.Count && !tooClose; j++)
+                {
+                    if (Vector3.Distance(outExtraSpots[j].pos, c.pos) < 0.75f) { tooClose = true; break; }
                 }
                 if (tooClose) continue;
-                spots.Add(c);
+                outExtraSpots.Add(c);
                 added++;
             }
         }
@@ -207,6 +262,7 @@ namespace SantaHeist
             }
 
             // Kolider do podnoszenia (raycast PlayerInteraction) — min. 0.24 m, żeby łatwo się klikało!
+            Physics.SyncTransforms();
             var rends = root.GetComponentsInChildren<Renderer>();
             var bc = root.AddComponent<BoxCollider>();
             if (rends.Length > 0)

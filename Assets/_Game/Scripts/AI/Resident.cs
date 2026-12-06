@@ -81,6 +81,7 @@ namespace SantaHeist
         void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
             agent.enabled = false;
             bodyStandPos = body.localPosition;
             bodyStandRot = body.localRotation;
@@ -95,8 +96,25 @@ namespace SantaHeist
         void OnEnable()
         {
             All.Add(this);
+            IgnoreCollisionsWithOtherResidents();
             NoiseSystem.OnNoise += OnNoise;
             NoiseSystem.OnAlarm += OnAlarm;
+        }
+
+        void IgnoreCollisionsWithOtherResidents()
+        {
+            var myCols = GetComponentsInChildren<Collider>(true);
+            if (myCols.Length == 0) return;
+            for (int i = 0; i < All.Count; i++)
+            {
+                var other = All[i];
+                if (other == null || other == this) continue;
+                var otherCols = other.GetComponentsInChildren<Collider>(true);
+                for (int a = 0; a < myCols.Length; a++)
+                    for (int b = 0; b < otherCols.Length; b++)
+                        if (myCols[a] != null && otherCols[b] != null)
+                            Physics.IgnoreCollision(myCols[a], otherCols[b], true);
+            }
         }
 
         void OnDisable()
@@ -383,6 +401,7 @@ namespace SantaHeist
             HouseNav.Sample(p, 3f, out p);
             transform.position = p;
             agent.agentTypeID = HouseNav.AgentTypeId;
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
             agent.enabled = true;
             agent.Warp(p);
             if (flashlight) flashlight.enabled = true;
