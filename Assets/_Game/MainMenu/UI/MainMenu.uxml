@@ -39,7 +39,6 @@
                             <ui:VisualElement class="btn-accent btn-accent--gold" picking-mode="Ignore" />
                             <ui:Label text="ZACZNIJ GRĘ" class="btn-label btn-label--primary" picking-mode="Ignore" />
                         </ui:VisualElement>
-                        <ui:Label text="ENTER" class="btn-hint" picking-mode="Ignore" />
                     </ui:Button>
 
                     <ui:Button name="btn-settings" class="menu-btn">
@@ -47,7 +46,6 @@
                             <ui:VisualElement class="btn-accent btn-accent--frost" picking-mode="Ignore" />
                             <ui:Label text="USTAWIENIA" class="btn-label" picking-mode="Ignore" />
                         </ui:VisualElement>
-                        <ui:Label text="S" class="btn-hint" picking-mode="Ignore" />
                     </ui:Button>
 
                     <ui:Button name="btn-howto" class="menu-btn menu-btn--pine">
@@ -55,7 +53,6 @@
                             <ui:VisualElement class="btn-accent btn-accent--pine" picking-mode="Ignore" />
                             <ui:Label text="JAK GRAĆ" class="btn-label" picking-mode="Ignore" />
                         </ui:VisualElement>
-                        <ui:Label text="H" class="btn-hint" picking-mode="Ignore" />
                     </ui:Button>
 
                     <ui:Button name="btn-quit" class="menu-btn menu-btn--ghost">
@@ -63,7 +60,6 @@
                             <ui:VisualElement class="btn-accent btn-accent--red" picking-mode="Ignore" />
                             <ui:Label text="WYJDŹ Z GRY" class="btn-label btn-label--subtle" picking-mode="Ignore" />
                         </ui:VisualElement>
-                        <ui:Label text="ESC" class="btn-hint" picking-mode="Ignore" />
                     </ui:Button>
                 </ui:VisualElement>
 

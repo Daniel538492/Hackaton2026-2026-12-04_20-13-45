@@ -263,20 +263,28 @@ namespace SantaHeist
 
         void BindButtons()
         {
-            if (btnIntroStart != null) btnIntroStart.clicked += OnIntroStartClicked;
-            if (btnPauseResume != null) btnPauseResume.clicked += OnPauseResumeClicked;
-            if (btnPauseRestart != null) btnPauseRestart.clicked += OnRestartClicked;
-            if (btnPauseMenu != null) btnPauseMenu.clicked += OnBackToMenuClicked;
+            BindMouseOnlyButton(btnIntroStart, OnIntroStartClicked);
+            BindMouseOnlyButton(btnPauseResume, OnPauseResumeClicked);
+            BindMouseOnlyButton(btnPauseRestart, OnRestartClicked);
+            BindMouseOnlyButton(btnPauseMenu, OnBackToMenuClicked);
             if (pauseSliderSens != null)
             {
+                pauseSliderSens.focusable = false;
                 float pct = Mathf.Round(FPSController.SensitivityMultiplier * 100f);
                 pauseSliderSens.SetValueWithoutNotify(pct);
                 if (pauseLabelSens != null) pauseLabelSens.text = $"{Mathf.RoundToInt(pct)}%";
                 pauseSliderSens.RegisterValueChangedCallback(OnPauseSensitivityChanged);
             }
-            if (btnHouseDoneNext != null) btnHouseDoneNext.clicked += OnHouseDoneNextClicked;
-            if (btnEndRestart != null) btnEndRestart.clicked += OnRestartClicked;
-            if (btnEndMenu != null) btnEndMenu.clicked += OnBackToMenuClicked;
+            BindMouseOnlyButton(btnHouseDoneNext, OnHouseDoneNextClicked);
+            BindMouseOnlyButton(btnEndRestart, OnRestartClicked);
+            BindMouseOnlyButton(btnEndMenu, OnBackToMenuClicked);
+        }
+
+        static void BindMouseOnlyButton(Button btn, System.Action onClick)
+        {
+            if (btn == null) return;
+            btn.focusable = false;
+            btn.clicked += onClick;
         }
 
         void UnbindButtons()
@@ -443,9 +451,18 @@ namespace SantaHeist
                 if (needDeliver)
                 {
                     bool randomTree = house.GetComponent<RandomTree>() != null;
-                    introDeliveryWarnText.text = randomTree
-                        ? $"Najpierw znajdź choinkę w domu i zostaw pod nią prezenty z poprzedniego domu ({gm.ToDeliver.Count}). Dopiero wtedy komin cię wypuści."
-                        : $"Najpierw zostaw pod choinką prezenty z poprzedniego domu ({gm.ToDeliver.Count}). Dopiero wtedy komin cię wypuści.";
+                    if (gm.DeliveringBirchRod)
+                    {
+                        introDeliveryWarnText.text = randomTree
+                            ? "Najpierw znajdź choinkę w domu i połóż pod nią rózgę. Dopiero wtedy komin cię wypuści."
+                            : "Najpierw połóż rózgę pod choinką. Dopiero wtedy komin cię wypuści.";
+                    }
+                    else
+                    {
+                        introDeliveryWarnText.text = randomTree
+                            ? $"Najpierw znajdź choinkę w domu i zostaw pod nią prezenty z poprzedniego domu ({gm.ToDeliver.Count}). Dopiero wtedy komin cię wypuści."
+                            : $"Najpierw zostaw pod choinką prezenty z poprzedniego domu ({gm.ToDeliver.Count}). Dopiero wtedy komin cię wypuści.";
+                    }
                 }
             }
 
@@ -527,9 +544,18 @@ namespace SantaHeist
                 if (needDeliver)
                 {
                     bool randomTree = gm.House.GetComponent<RandomTree>() != null;
-                    deliveryText.text = randomTree
-                        ? $"Oddaj prezenty pod choinką ({gm.ToDeliver.Count}) – szukaj w domu!"
-                        : $"Oddaj prezenty pod choinką ({gm.ToDeliver.Count})";
+                    if (gm.DeliveringBirchRod)
+                    {
+                        deliveryText.text = randomTree
+                            ? "Połóż rózgę pod choinką – szukaj w domu!"
+                            : "Połóż rózgę pod choinką!";
+                    }
+                    else
+                    {
+                        deliveryText.text = randomTree
+                            ? $"Oddaj prezenty pod choinką ({gm.ToDeliver.Count}) – szukaj w domu!"
+                            : $"Oddaj prezenty pod choinką ({gm.ToDeliver.Count})";
+                    }
                 }
             }
 

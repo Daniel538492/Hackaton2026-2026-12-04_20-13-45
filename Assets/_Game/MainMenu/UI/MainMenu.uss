@@ -177,7 +177,7 @@
 .menu-btn {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex-shrink: 0;
     height: 58px;
     padding: 0 20px;

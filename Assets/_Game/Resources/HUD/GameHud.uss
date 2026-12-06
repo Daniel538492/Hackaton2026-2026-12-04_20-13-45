@@ -581,14 +581,14 @@
 /* --- Toast Message Banner --- */
 .toast-wrap {
     position: absolute;
-    top: 22%;
+    top: 94px;
     left: 0;
     right: 0;
     align-items: center;
 }
 
 .toast-pill {
-    padding: 12px 26px;
+    padding: 10px 24px;
     border-radius: 13px;
     background-color: rgba(10, 18, 38, 0.90);
     border-width: 2px;
@@ -601,7 +601,7 @@
 }
 
 .toast-text {
-    font-size: 22px;
+    font-size: 20px;
     color: var(--snow);
     -unity-font-style: bold;
     letter-spacing: 0.8px;
@@ -1207,7 +1207,7 @@
 .hud-btn {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     flex-shrink: 0;
     height: 54px;
     padding: 0 20px;

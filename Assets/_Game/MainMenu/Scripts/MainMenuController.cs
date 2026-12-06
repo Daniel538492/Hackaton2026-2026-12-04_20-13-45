@@ -179,16 +179,19 @@ namespace SantaHeist.MainMenu
 
             if (sliderMusic != null)
             {
+                sliderMusic.focusable = false;
                 sliderMusic.SetValueWithoutNotify(Mathf.Round(musicVolume * 100f));
                 sliderMusic.RegisterValueChangedCallback(OnMusicSliderChanged);
             }
             if (sliderSfx != null)
             {
+                sliderSfx.focusable = false;
                 sliderSfx.SetValueWithoutNotify(Mathf.Round(sfxVolume * 100f));
                 sliderSfx.RegisterValueChangedCallback(OnSfxSliderChanged);
             }
             if (sliderSensitivity != null)
             {
+                sliderSensitivity.focusable = false;
                 sliderSensitivity.SetValueWithoutNotify(Mathf.Round(mouseSensitivity * 100f));
                 sliderSensitivity.RegisterValueChangedCallback(OnSensitivitySliderChanged);
             }
@@ -233,6 +236,7 @@ namespace SantaHeist.MainMenu
         void RegisterButton(Button btn, System.Action onClick)
         {
             if (btn == null) return;
+            btn.focusable = false;
             btn.clicked += onClick;
             btn.RegisterCallback<PointerEnterEvent>(OnButtonHover);
         }
@@ -243,52 +247,6 @@ namespace SantaHeist.MainMenu
             btn.clicked -= onClick;
             btn.UnregisterCallback<PointerEnterEvent>(OnButtonHover);
         }
-
-        void Update()
-        {
-            HandleKeyboardShortcuts();
-        }
-
-        void HandleKeyboardShortcuts()
-        {
-            if (isTransitioning) return;
-            var kb = Keyboard.current;
-            if (kb == null) return;
-
-            bool settingsOpen = IsOpen(settingsModal);
-            bool howToOpen = IsOpen(howToModal);
-
-            if (kb.escapeKey.wasPressedThisFrame)
-            {
-                if (settingsOpen) CloseSettingsModal();
-                else if (howToOpen) CloseHowToModal();
-                else OnQuitClicked();
-                return;
-            }
-
-            if (kb.sKey.wasPressedThisFrame && !howToOpen)
-            {
-                if (settingsOpen) CloseSettingsModal();
-                else OnSettingsClicked();
-                return;
-            }
-
-            if (kb.hKey.wasPressedThisFrame && !settingsOpen)
-            {
-                if (howToOpen) CloseHowToModal();
-                else OnHowToClicked();
-                return;
-            }
-
-            if (!settingsOpen && !howToOpen &&
-                (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
-            {
-                OnStartClicked();
-            }
-        }
-
-        static bool IsOpen(VisualElement modal) =>
-            modal != null && !modal.ClassListContains("modal-backdrop--hidden");
 
         // =====================================================================
         // AKCJE MENU I USTAWIEŃ

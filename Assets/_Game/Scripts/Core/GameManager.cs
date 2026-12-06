@@ -37,6 +37,7 @@ namespace SantaHeist
         public int Alarms { get; private set; }
         public bool Delivered { get; private set; }
         public int DeliveredCount { get; private set; }
+        public bool DeliveringBirchRod { get; private set; }
         public string EndReason { get; private set; }
         public float AlarmFlash { get; private set; }
         public OpeningCutscene Cutscene { get; private set; }
@@ -51,10 +52,22 @@ namespace SantaHeist
 
         string message;
         float messageUntil;
-        public string Message => Time.unscaledTime < messageUntil ? message : null;
+        public string Message
+        {
+            get
+            {
+                if (Time.unscaledTime < messageUntil) return message;
+                if (State == GameState.Playing && DeliveringBirchRod && !Delivered)
+                    return House != null && House.GetComponent<RandomTree>() != null
+                        ? "Najpierw znajdź choinkę i połóż pod nią rózgę!"
+                        : "Najpierw połóż rózgę pod choinką!";
+                return null;
+            }
+        }
 
         GameObject houseInstance;
         Transform sackHolder;
+        WinterWindowScenery windowScenery;
 
         public bool IsOnList(string id) => House != null && House.shoppingList.Contains(id);
         public bool IsStolen(string id) => Sack.Any(s => s.itemId == id);
@@ -67,6 +80,9 @@ namespace SantaHeist
             sackHolder.SetParent(transform, false);
             if (GetComponent<MusicManager>() == null)
                 gameObject.AddComponent<MusicManager>();
+            windowScenery = GetComponent<WinterWindowScenery>();
+            if (windowScenery == null)
+                windowScenery = gameObject.AddComponent<WinterWindowScenery>();
         }
 
         void OnEnable() => NoiseSystem.OnAlarm += HandleAlarm;
@@ -107,6 +123,7 @@ namespace SantaHeist
             Sack.Clear();
             ToDeliver.Clear();
             foreach (Transform t in sackHolder) Destroy(t.gameObject);
+            ToDeliver.Add(CreateBirchRod());
             LoadHouse(0);
             player.ControlEnabled = false;
             SetCursor(false);
@@ -198,12 +215,11 @@ namespace SantaHeist
             switch (State)
             {
                 case GameState.Title:
-                    if (confirm) BeginSpawning();
                     break;
 
                 case GameState.Intro:
                     IntroLeft -= Time.deltaTime;
-                    if (IntroLeft <= 0f || confirm) BeginSpawning();
+                    if (IntroLeft <= 0f) BeginSpawning();
                     break;
 
                 case GameState.Spawning:
@@ -214,10 +230,10 @@ namespace SantaHeist
                     break;
 
                 case GameState.Playing:
-                    if (kb.escapeKey.wasPressedThisFrame) SetPaused(!Paused);
-                    if (Paused)
+                    if (Paused) break;
+                    if (kb.escapeKey.wasPressedThisFrame)
                     {
-                        if (kb.rKey.wasPressedThisFrame) ResetGame();
+                        SetPaused(true);
                         break;
                     }
                     TimeLeft -= Time.deltaTime;
@@ -236,20 +252,8 @@ namespace SantaHeist
                     break;
 
                 case GameState.HouseDone:
-                    if (confirm)
-                    {
-                        if (IsLastHouse) State = GameState.Victory;
-                        else
-                        {
-                            LoadHouse(HouseIndex + 1);
-                            BeginSpawning();
-                        }
-                    }
-                    break;
-
                 case GameState.GameOver:
                 case GameState.Victory:
-                    if (kb.rKey.wasPressedThisFrame || confirm) ResetGame();
                     break;
             }
         }
@@ -273,8 +277,11 @@ namespace SantaHeist
             GiftRandomizer.RandomizeHouse(House, houseInstance.transform);
             Physics.SyncTransforms();
             HouseNav.Build(houseInstance.transform);
+            if (windowScenery != null)
+                windowScenery.ConfigureForHouse(houseInstance.transform);
 
             Sack.Clear();
+            DeliveringBirchRod = index == 0 && ToDeliver.Any(s => s != null && s.itemId == "BirchRod");
             Delivered = ToDeliver.Count == 0;
             DeliveredCount = 0;
             Alarms = 0;
@@ -337,9 +344,21 @@ namespace SantaHeist
             player.ControlEnabled = true;
             SetCursor(true);
             if (!Delivered)
-                ShowMessage(House.GetComponent<RandomTree>()
-                    ? "Znajdź choinkę – stoi w którymś pokoju – i zostaw pod nią prezenty!"
-                    : "Najpierw zostaw prezenty pod choinką!", 4f);
+            {
+                bool randomTree = House != null && House.GetComponent<RandomTree>() != null;
+                if (DeliveringBirchRod)
+                {
+                    ShowMessage(randomTree
+                        ? "Najpierw znajdź choinkę i połóż pod nią rózgę!"
+                        : "Najpierw połóż rózgę pod choinką!", 5f);
+                }
+                else
+                {
+                    ShowMessage(randomTree
+                        ? "Znajdź choinkę – stoi w którymś pokoju – i zostaw pod nią prezenty!"
+                        : "Najpierw zostaw prezenty pod choinką!", 4f);
+                }
+            }
         }
 
         void SetPaused(bool paused)
@@ -367,7 +386,15 @@ namespace SantaHeist
             s.gameObject.SetActive(false);
             Sfx.PlayUI(Sfx.Pickup);
 
-            if (onList && ListRemaining == 0) ShowMessage("Lista kompletna! Wiej do komina!", 3f);
+            if (onList && ListRemaining == 0)
+            {
+                if (Delivered)
+                    ShowMessage("Lista kompletna! Wiej do komina!", 3f);
+                else if (DeliveringBirchRod)
+                    ShowMessage("Lista kompletna! Połóż jeszcze rózgę pod choinką!", 3.5f);
+                else
+                    ShowMessage("Lista kompletna! Zostaw jeszcze prezenty pod choinką!", 3.5f);
+            }
             else if (onList) ShowMessage($"Mam: {s.DisplayName}!");
             else ShowMessage($"{s.DisplayName} – nie z listy, ale się przyda (+{pointsExtraItem})");
         }
@@ -390,7 +417,9 @@ namespace SantaHeist
             ToDeliver.Clear();
             Delivered = true;
             Sfx.PlayUI(Sfx.Drop);
-            ShowMessage("Prezenty leżą pod choinką. Komin otwarty!", 3f);
+            ShowMessage(DeliveringBirchRod
+                ? "Rózga leży pod choinką. Komin otwarty!"
+                : "Prezenty leżą pod choinką. Komin otwarty!", 3.5f);
         }
 
         public void ExitHouse()
@@ -408,7 +437,12 @@ namespace SantaHeist
             if (extras > 0) score += Line($"Spoza listy: {extras} × {pointsExtraItem}", extras * pointsExtraItem);
             if (complete) score += Line("Komplet listy", pointsCompleteList);
             if (DeliveredCount > 0)
-                score += Line($"Oddane prezenty: {DeliveredCount} × {pointsPerGift}", DeliveredCount * pointsPerGift);
+            {
+                if (DeliveringBirchRod)
+                    score += Line("Zostawiona rózga pod choinką", pointsPerGift);
+                else
+                    score += Line($"Oddane prezenty: {DeliveredCount} × {pointsPerGift}", DeliveredCount * pointsPerGift);
+            }
             if (Alarms > 0) score += Line($"Alarmy: {Alarms} × −{alarmPenalty}", -Alarms * alarmPenalty);
 
             LastHouseScore = Mathf.Max(0, score);
@@ -481,6 +515,89 @@ namespace SantaHeist
         {
             message = text;
             messageUntil = Time.unscaledTime + duration;
+        }
+
+        // ------------------------------------------------------------------ rózga (poziom 1)
+
+        Stealable CreateBirchRod()
+        {
+            var root = new GameObject("Rozga");
+            root.transform.SetParent(sackHolder, false);
+            var st = root.AddComponent<Stealable>();
+            st.itemId = "BirchRod";
+
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var mTwig = new Material(shader);
+            mTwig.SetColor("_BaseColor", new Color(0.32f, 0.21f, 0.13f));
+            mTwig.SetFloat("_Smoothness", 0.15f);
+
+            var mTwigLight = new Material(shader);
+            mTwigLight.SetColor("_BaseColor", new Color(0.48f, 0.36f, 0.24f));
+            mTwigLight.SetFloat("_Smoothness", 0.18f);
+
+            var mRibbon = new Material(shader);
+            mRibbon.SetColor("_BaseColor", new Color(0.84f, 0.11f, 0.14f));
+            mRibbon.SetFloat("_Smoothness", 0.45f);
+
+            // Wiązka 7 gałązek brzozowych leżących płasko pod choinką (oś Z = długość rózgi)
+            var visual = new GameObject("Visual").transform;
+            visual.SetParent(root.transform, false);
+            visual.localPosition = new Vector3(0f, 0.045f, 0f);
+
+            for (int i = 0; i < 7; i++)
+            {
+                float frac = (i - 3f) / 3f;
+                float spreadYaw = frac * 11f;
+                float spreadPitch = ((i % 3) - 1) * 3.5f;
+                float len = 0.62f + (i % 2) * 0.08f;
+
+                var twig = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                twig.name = "Twig_" + i;
+                Destroy(twig.GetComponent<Collider>());
+                twig.transform.SetParent(visual, false);
+                twig.transform.localPosition = new Vector3(frac * 0.018f, ((i % 2) - 0.5f) * 0.010f, 0.06f);
+                twig.transform.localRotation = Quaternion.Euler(90f + spreadPitch, spreadYaw, 0f);
+                twig.transform.localScale = new Vector3(0.014f, len * 0.5f, 0.014f);
+                twig.GetComponent<Renderer>().sharedMaterial = i % 2 == 0 ? mTwig : mTwigLight;
+
+                // Drobna boczna witka
+                if (i % 2 == 0)
+                {
+                    var branch = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    branch.name = "Branch_" + i;
+                    Destroy(branch.GetComponent<Collider>());
+                    branch.transform.SetParent(visual, false);
+                    branch.transform.localPosition = new Vector3(frac * 0.048f, 0.01f, 0.22f);
+                    branch.transform.localRotation = Quaternion.Euler(86f, spreadYaw + (i < 3 ? -18f : 18f), 0f);
+                    branch.transform.localScale = new Vector3(0.008f, 0.11f, 0.008f);
+                    branch.GetComponent<Renderer>().sharedMaterial = mTwigLight;
+                }
+            }
+
+            // Czerwona wstążka wiążąca rózgę przy uchwycie + kokarda
+            var wrap = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            wrap.name = "RibbonWrap";
+            Destroy(wrap.GetComponent<Collider>());
+            wrap.transform.SetParent(visual, false);
+            wrap.transform.localPosition = new Vector3(0f, 0f, -0.14f);
+            wrap.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            wrap.transform.localScale = new Vector3(0.056f, 0.028f, 0.056f);
+            wrap.GetComponent<Renderer>().sharedMaterial = mRibbon;
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var bow = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                bow.name = side < 0 ? "BowL" : "BowR";
+                Destroy(bow.GetComponent<Collider>());
+                bow.transform.SetParent(visual, false);
+                bow.transform.localPosition = new Vector3(side * 0.038f, 0.026f, -0.14f);
+                bow.transform.localRotation = Quaternion.Euler(0f, 0f, side * -20f);
+                bow.transform.localScale = new Vector3(0.056f, 0.026f, 0.030f);
+                bow.GetComponent<Renderer>().sharedMaterial = mRibbon;
+            }
+
+            root.SetActive(false);
+            return st;
         }
     }
 }

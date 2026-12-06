@@ -230,7 +230,6 @@
 
                 <ui:Button name="btn-intro-start" class="hud-btn hud-btn--primary hud-btn--last">
                     <ui:Label name="btn-intro-label" text="START ZA 5..." class="hud-btn-label" picking-mode="Ignore" />
-                    <ui:Label text="ENTER" class="hud-btn-hint" picking-mode="Ignore" />
                 </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
@@ -264,15 +263,12 @@
                 <ui:VisualElement class="modal-btn-stack">
                     <ui:Button name="btn-pause-resume" class="hud-btn hud-btn--primary">
                         <ui:Label text="WRÓĆ DO GRY" class="hud-btn-label" picking-mode="Ignore" />
-                        <ui:Label text="ESC" class="hud-btn-hint" picking-mode="Ignore" />
                     </ui:Button>
                     <ui:Button name="btn-pause-restart" class="hud-btn hud-btn--pine">
                         <ui:Label text="ZACZNIJ OD NOWA" class="hud-btn-label" picking-mode="Ignore" />
-                        <ui:Label text="R" class="hud-btn-hint" picking-mode="Ignore" />
                     </ui:Button>
                     <ui:Button name="btn-pause-menu" class="hud-btn hud-btn--last">
                         <ui:Label text="MENU GŁÓWNE" class="hud-btn-label" picking-mode="Ignore" />
-                        <ui:Label text="MENU" class="hud-btn-hint" picking-mode="Ignore" />
                     </ui:Button>
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -313,7 +309,6 @@
 
                 <ui:Button name="btn-housedone-next" class="hud-btn hud-btn--primary hud-btn--last">
                     <ui:Label name="btn-housedone-label" text="NASTĘPNY DOM" class="hud-btn-label" picking-mode="Ignore" />
-                    <ui:Label text="ENTER" class="hud-btn-hint" picking-mode="Ignore" />
                 </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
@@ -350,11 +345,9 @@
                 <ui:VisualElement class="modal-btn-stack">
                     <ui:Button name="btn-end-restart" class="hud-btn hud-btn--primary">
                         <ui:Label name="btn-end-restart-label" text="ZAGRAJ OD NOWA" class="hud-btn-label" picking-mode="Ignore" />
-                        <ui:Label text="R / ENTER" class="hud-btn-hint" picking-mode="Ignore" />
                     </ui:Button>
                     <ui:Button name="btn-end-menu" class="hud-btn hud-btn--last">
                         <ui:Label text="MENU GŁÓWNE" class="hud-btn-label" picking-mode="Ignore" />
-                        <ui:Label text="MENU" class="hud-btn-hint" picking-mode="Ignore" />
                     </ui:Button>
                 </ui:VisualElement>
             </ui:VisualElement>

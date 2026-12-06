@@ -77,7 +77,9 @@ namespace SantaHeist
 
             if (inGiftZone && !gm.Delivered)
             {
-                Prompt = $"E – zostaw prezenty pod choinką ({gm.ToDeliver.Count})";
+                Prompt = gm.DeliveringBirchRod
+                    ? "E – połóż rózgę pod choinką"
+                    : $"E – zostaw prezenty pod choinką ({gm.ToDeliver.Count})";
                 if (use) gm.Deliver();
                 return;
             }
@@ -86,7 +88,8 @@ namespace SantaHeist
             {
                 if (!gm.Delivered)
                 {
-                    Prompt = "Komin zamknięty – najpierw zostaw prezenty pod choinką!";
+                    if (!gm.DeliveringBirchRod)
+                        Prompt = "Komin zamknięty – najpierw zostaw prezenty pod choinką!";
                     return;
                 }
                 int left = gm.ListRemaining;

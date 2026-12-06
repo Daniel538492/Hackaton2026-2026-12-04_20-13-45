@@ -620,7 +620,9 @@ namespace SantaHeist
                 if (!gm.Delivered)
                 {
                     footerText.color = new Color(0.66f, 0.14f, 0.08f);
-                    footerText.text = $"! Najpierw zostaw pod choinką\n  prezenty z poprzedniego domu ({gm.ToDeliver.Count})";
+                    footerText.text = gm.DeliveringBirchRod
+                        ? "! Najpierw połóż rózgę pod choinką"
+                        : $"! Najpierw zostaw pod choinką\n  prezenty z poprzedniego domu ({gm.ToDeliver.Count})";
                 }
                 else if (gm.ListRemaining == 0)
                 {
