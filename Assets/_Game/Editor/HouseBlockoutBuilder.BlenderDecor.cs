@@ -290,6 +290,59 @@ public static partial class HouseBlockoutBuilder
 
         // światełka przy choince w sypialni dziecka
         PointLight("KidsTree", g, new Vector3(9.2f, U + 0.9f, 2.5f), new Color(1f, 0.7f, 0.4f), 0.8f, 3f);
+
+        // dekoracje na pustej ścianie naprzeciwko respa (x ≈ 5.50, Z = 2.0..5.5)
+        AddLevel1OppositeWallDecor(g);
+    }
+
+    static void AddLevel1OppositeWallDecor(Transform christmasGroup)
+    {
+        var old = christmasGroup.Find("OppositeWallDecor");
+        if (old != null) Object.DestroyImmediate(old.gameObject);
+        var w = Group("OppositeWallDecor", christmasGroup);
+        new GameObject("MinimalLeft_v2").transform.SetParent(w, false);
+        const string H = "Holiday", F = "Furniture";
+
+        // Minimalistyczna ozdoba lekko w lewo (+Z) na ścianie naprzeciwko respa (PlayerSpawn patrzy w +X)
+        K(H, "wreath-decorated", w, new Vector3(5.48f, 1.85f, 4.75f), -90f, 0.62f, collider: false);
+        K(H, "lights-colored", w, new Vector3(5.48f, 2.38f, 4.75f), -90f, 1.15f, collider: false);
+        K(F, "pottedPlant", w, new Vector3(5.22f, 0f, 4.75f), -90f, 1.10f, byHeight: true, collider: false);
+    }
+
+    [InitializeOnLoad]
+    static class Level1WallDecorAutoSync
+    {
+        const string SyncKey = "SantaHeist_Level1WallDecor_v2";
+
+        static Level1WallDecorAutoSync()
+        {
+            EditorApplication.delayCall += TryPatchLevel1;
+        }
+
+        static void TryPatchLevel1()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            string path = $"{HouseDir}/BlenderHouse_01.prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null) return;
+            if (prefab.transform.Find("Christmas/OppositeWallDecor/MinimalLeft_v2") != null) return;
+            if (SessionState.GetBool(SyncKey, false)) return;
+
+            SessionState.SetBool(SyncKey, true);
+            var contents = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var christmas = contents.transform.Find("Christmas") ?? Group("Christmas", contents.transform);
+                AddLevel1OppositeWallDecor(christmas);
+                PrefabUtility.SaveAsPrefabAsset(contents, path);
+                Debug.Log("[SantaHeist] Zaktualizowano dekorację na ścianie naprzeciwko respa w BlenderHouse_01.prefab.");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(contents);
+            }
+            AssetDatabase.SaveAssets();
+        }
     }
 
     // =====================================================================

@@ -130,16 +130,19 @@ public static partial class HouseBlockoutBuilder
         new Vector3(3.35f, 0f, 7.25f),
     };
 
-    // Powierzchnie na drobne dekoracje
+    // Powierzchnie na drobne dekoracje (książki, kubki, świeczki, ramki, roślinki – identycznie jak w Domu 1)
     static readonly (Vector3 c, Vector2 size)[] Model2DecorSurfaces =
     {
         (new Vector3(2.08f, 0.45f, 4.40f), new Vector2(0.55f, 0.90f)),      // stolik kawowy
+        (new Vector3(6.45f, 0.82f, 6.03f), new Vector2(0.28f, 1.00f)),      // konsola w holu
         (new Vector3(8.75f, 0.77f, 1.98f), new Vector2(1.40f, 0.65f)),      // stół w jadalni
         (new Vector3(9.80f, 0.61f, 4.15f), new Vector2(1.30f, 0.38f)),      // szafka RTV
         (new Vector3(8.64f, 0.90f, 6.28f), new Vector2(0.95f, 0.70f)),      // wyspa kuchenna
         (new Vector3(8.50f, 0.90f, 8.35f), new Vector2(2.60f, 0.45f)),      // blat kuchenny
+        (new Vector3(13.00f, 0.36f, 8.10f), new Vector2(2.40f, 0.45f)),     // warsztat w garażu
         (new Vector3(3.92f, U + 0.88f, 1.55f), new Vector2(0.40f, 1.30f)),  // komoda rodziców
         (new Vector3(9.20f, U + 0.77f, 1.48f), new Vector2(1.25f, 0.55f)),  // biurko gabinetu
+        (new Vector3(8.58f, U + 0.85f, 8.39f), new Vector2(1.40f, 0.40f)),  // szafka łazienki
     };
 
     // =====================================================================
@@ -148,7 +151,7 @@ public static partial class HouseBlockoutBuilder
     [InitializeOnLoad]
     static class Level2AutoSync
     {
-        const string SyncPrefKey = "SantaHeist_Domek21_Synced_v4";
+        const string SyncPrefKey = "SantaHeist_Domek21_Synced_v5";
 
         static Level2AutoSync()
         {
@@ -160,16 +163,17 @@ public static partial class HouseBlockoutBuilder
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (AssetDatabase.LoadAssetAtPath<GameObject>(Model2Path) == null) return;
 
-            // Sprawdź czy prefab BlenderHouse_02 ma domek2.1, poprawione lasery, zero wazonów/kaczek na piętrze i usunięty 3. poziom
+            // Sprawdź czy prefab BlenderHouse_02 ma najnowszą wersję (domek2.1, lasery, bez wazonów/kaczek na piętrze, bogate dekoracje)
             var h2 = AssetDatabase.LoadAssetAtPath<GameObject>($"{HouseDir}/BlenderHouse_02.prefab");
             bool alreadyHasDomek21 = h2 != null && h2.transform.Find("Model/domek2.1") != null;
             var l0 = h2 != null ? h2.transform.Find("Hazards/Laser_0") : null;
             bool lasersAligned = l0 != null && Vector3.Distance(l0.localPosition, new Vector3(8.10f, 1.3f, 4.50f)) < 0.02f;
             bool noUpperVase = h2 != null && h2.transform.Find("Hazards/Vase_3") == null;
             bool noUpperToys = h2 != null && h2.transform.Find("Hazards/SqueakyToy_1") == null && h2.transform.Find("Hazards/SqueakyToy_2") == null;
+            bool hasRichDecor = h2 != null && h2.transform.Find("Christmas/RichDecorMarker") != null;
             bool oldLevel3Exists = AssetDatabase.LoadAssetAtPath<GameObject>($"{HouseDir}/BlenderHouse_03.prefab") != null;
 
-            if (alreadyHasDomek21 && lasersAligned && noUpperVase && noUpperToys && !oldLevel3Exists) return;
+            if (alreadyHasDomek21 && lasersAligned && noUpperVase && noUpperToys && hasRichDecor && !oldLevel3Exists) return;
             if (SessionState.GetBool(SyncPrefKey, false)) return;
 
             SessionState.SetBool(SyncPrefKey, true);
@@ -501,38 +505,123 @@ public static partial class HouseBlockoutBuilder
         const string F = "Furniture", H = "Holiday", C = "Cars";
         float G = GarageFloorY;
 
+        // --- Salon (parter, X 0.3–4.2, Z 0.3–8.7) ---
+        var liv = Group("LivingRoom", f);
+        K(F, "lampSquareFloor", liv, new Vector3(0.68f, 0f, 8.20f), 45f, 1.55f, byHeight: true, collider: false);
+        K(F, "pottedPlant", liv, new Vector3(3.75f, 0f, 8.25f), -135f, 1.15f, byHeight: true, collider: false);
+        var lbook = K(F, "bookcaseOpenLow", liv, new Vector3(2.20f, 0f, 8.35f), 180f, 1.25f);
+        if (lbook != null)
+        {
+            K(F, "books", liv, TopOf(lbook, new Vector3(-0.30f, 0f, 0f)), 180f, 0.36f, collider: false);
+            K(F, "plantSmall1", liv, TopOf(lbook, new Vector3(0.32f, 0f, 0f)), 25f, 0.32f, byHeight: true, collider: false);
+        }
+        var lside = K(F, "sideTable", liv, new Vector3(3.25f, 0f, 6.28f), -90f, 0.55f);
+        if (lside != null)
+        {
+            K(F, "lampRoundTable", liv, TopOf(lside), -90f, 0.38f, byHeight: true, collider: false);
+        }
+        K(F, "pillowBlue", liv, new Vector3(3.05f, 0.46f, 3.55f), -70f, 0.36f, collider: false);
+        K(F, "pillow", liv, new Vector3(3.05f, 0.46f, 5.25f), -110f, 0.36f, collider: false);
+        K(F, "pillow", liv, new Vector3(2.10f, 0.46f, 6.45f), 160f, 0.32f, collider: false);
+
+        // --- Jadalnia (parter, X 6.9–10.7, Z 0.3–4.25) ---
+        var din = Group("DiningRoom", f);
+        K(F, "rugRectangle", din, new Vector3(8.75f, 0f, 1.98f), 0f, 2.6f, collider: false);
+        K(F, "pottedPlant", din, new Vector3(10.25f, 0f, 3.25f), -120f, 1.1f, byHeight: true, collider: false);
+        K(F, "radio", din, new Vector3(9.22f, 0.61f, 4.15f), 180f, 0.34f, collider: false);
+        K(F, "plantSmall3", din, new Vector3(10.35f, 0.61f, 4.15f), 180f, 0.30f, byHeight: true, collider: false);
+
+        // --- Kuchnia (parter, X 6.9–10.7, Z 4.55–8.7) ---
+        var kit = Group("Kitchen", f);
+        K(F, "kitchenMicrowave", kit, new Vector3(7.30f, 0.90f, 8.35f), 180f, 0.48f, collider: false);
+        K(F, "kitchenCoffeeMachine", kit, new Vector3(9.55f, 0.90f, 8.35f), 180f, 0.36f, byHeight: true, collider: false);
+        K(F, "toaster", kit, new Vector3(10.35f, 0.90f, 7.65f), -90f, 0.28f, collider: false);
+        K(F, "kitchenBlender", kit, new Vector3(10.35f, 0.90f, 6.42f), -90f, 0.34f, byHeight: true, collider: false);
+        K(F, "stoolBar", kit, new Vector3(8.35f, 0f, 5.45f), 0f, 0.68f, byHeight: true, collider: false);
+        K(F, "stoolBar", kit, new Vector3(8.95f, 0f, 5.45f), 0f, 0.68f, byHeight: true, collider: false);
+        K(F, "trashcan", kit, new Vector3(7.15f, 0f, 5.10f), 45f, 0.48f, byHeight: true, collider: false);
+
         // --- Garaż (X 11.2–15.3, Z 1.5–8.5, Y = -0.55) ---
         var gar = Group("Garage", f);
         K(C, "sedan", gar, new Vector3(13.30f, G, 4.10f), 180f, 4.0f);
         K(F, "bookcaseOpen", gar, new Vector3(15.02f, G, 5.45f), -90f, 1.85f, byHeight: true);
+        K(F, "washerDryerStacked", gar, new Vector3(11.62f, G, 7.05f), 90f, 1.65f, byHeight: true);
         var gbox = K(F, "cardboardBoxClosed", gar, new Vector3(11.65f, G, 2.25f), 10f, 0.55f);
         if (gbox != null) K(F, "cardboardBoxClosed", gar, TopOf(gbox), 30f, 0.42f);
         K(F, "cardboardBoxOpen", gar, new Vector3(11.65f, G, 3.05f), -15f, 0.5f);
+        K(F, "trashcan", gar, new Vector3(14.95f, G, 4.05f), -90f, 0.52f, byHeight: true, collider: false);
+        K(F, "radio", gar, new Vector3(13.05f, 0.36f, 8.15f), 170f, 0.32f, collider: false);
         K(H, "sled", gar, new Vector3(14.90f, G, 2.55f), 0f, 1.15f);
         K(H, "present-a-cube", gar, new Vector3(11.65f, G, 3.70f), 20f, 0.35f, collider: false);
+        K(H, "present-b-round", gar, new Vector3(11.65f, G, 4.20f), -25f, 0.32f, collider: false);
         slots.Add((new Vector3(14.30f, G, 6.80f), 40f));
 
         // --- Pokój dziecka (Sypialnia 2: X 0.3–4.2, Z 4.8–8.7, Y = 3.0) ---
         var kid = Group("KidsRoom", f);
-        K(F, "rugRound", kid, new Vector3(2.40f, U, 7.15f), 0f, 1.7f, collider: false);
-        K(F, "bear", kid, new Vector3(1.10f, U, 7.80f), 35f, 0.42f, byHeight: true, collider: false);
+        K(F, "rugRound", kid, new Vector3(2.40f, U, 7.15f), 0f, 1.75f, collider: false);
+        K(F, "bear", kid, new Vector3(1.10f, U, 7.65f), 35f, 0.42f, byHeight: true, collider: false);
         var kdesk = K(F, "desk", kid, new Vector3(1.15f, U, 8.32f), 180f, 1.25f);
         K(F, "chairDesk", kid, new Vector3(1.15f, U, 7.70f), 0f, 0.85f, byHeight: true, collider: false);
-        K(H, "train-locomotive", kid, new Vector3(2.85f, U, 8.30f), 90f, 0.45f, collider: false);
-        K(H, "train-wagon", kid, new Vector3(2.35f, U, 8.30f), 90f, 0.45f, collider: false);
-        if (kdesk != null) slots.Add((TopOf(kdesk), 180f));
+        if (kdesk != null)
+        {
+            K(F, "lampRoundTable", kid, TopOf(kdesk, new Vector3(-0.42f, 0f, -0.05f)), 180f, 0.34f, byHeight: true, collider: false);
+            slots.Add((TopOf(kdesk, new Vector3(0.18f, 0f, 0f)), 180f));
+        }
+        var kbook = K(F, "bookcaseOpenLow", kid, new Vector3(2.55f, U, 8.38f), 180f, 1.0f);
+        if (kbook != null)
+        {
+            K(F, "books", kid, TopOf(kbook, new Vector3(-0.22f, 0f, 0f)), 180f, 0.32f, collider: false);
+            K(F, "plantSmall3", kid, TopOf(kbook, new Vector3(0.25f, 0f, 0f)), 0f, 0.28f, byHeight: true, collider: false);
+        }
+        K(H, "train-locomotive", kid, new Vector3(2.90f, U, 8.10f), 90f, 0.45f, collider: false);
+        K(H, "train-tender", kid, new Vector3(2.45f, U, 8.10f), 90f, 0.36f, collider: false);
+        K(H, "train-wagon", kid, new Vector3(2.02f, U, 8.10f), 90f, 0.42f, collider: false);
 
         // --- Sypialnia rodziców (Sypialnia 1: X 0.3–4.2, Z 0.3–4.5, Y = 3.0) ---
         var master = Group("Master", f);
-        K(F, "rugRectangle", master, new Vector3(2.90f, U, 2.50f), 90f, 1.9f, collider: false);
+        K(F, "rugRectangle", master, new Vector3(2.90f, U, 2.50f), 90f, 1.95f, collider: false);
         K(F, "lampRoundFloor", master, new Vector3(3.80f, U, 0.55f), -135f, 1.5f, byHeight: true, collider: false);
         K(F, "lampRoundTable", master, new Vector3(0.65f, U + 0.56f, 0.65f), 90f, 0.38f, byHeight: true, collider: false);
+        K(F, "pottedPlant", master, new Vector3(0.68f, U, 4.12f), 45f, 1.05f, byHeight: true, collider: false);
+        K(F, "books", master, new Vector3(3.92f, U + 0.88f, 0.98f), -90f, 0.32f, collider: false);
+        K(F, "plantSmall2", master, new Vector3(3.92f, U + 0.88f, 2.15f), -90f, 0.30f, byHeight: true, collider: false);
+        K(F, "pillowBlue", master, new Vector3(0.95f, U + 0.74f, 2.10f), 90f, 0.35f, collider: false);
 
-        // --- Hol górny i parter ---
+        // --- Gabinet (piętro, X 6.9–10.7, Z 0.3–4.25, Y = 3.0) ---
+        var off = Group("Office", f);
+        K(F, "rugSquare", off, new Vector3(8.70f, U, 2.80f), 0f, 1.85f, collider: false);
+        K(F, "computerScreen", off, new Vector3(9.72f, U + 0.77f, 1.48f), 180f, 0.46f, collider: false);
+        K(F, "computerKeyboard", off, new Vector3(9.72f, U + 0.77f, 1.70f), 180f, 0.34f, collider: false);
+        K(F, "computerMouse", off, new Vector3(9.94f, U + 0.77f, 1.70f), 180f, 0.10f, collider: false);
+        K(F, "lampSquareTable", off, new Vector3(8.56f, U + 0.77f, 1.32f), 25f, 0.36f, byHeight: true, collider: false);
+        K(F, "books", off, new Vector3(8.62f, U + 0.77f, 1.66f), 15f, 0.30f, collider: false);
+        K(F, "loungeChair", off, new Vector3(10.00f, U, 3.60f), -135f, 0.90f);
+        K(F, "pottedPlant", off, new Vector3(7.35f, U, 3.85f), 45f, 1.05f, byHeight: true, collider: false);
+        K(F, "trashcan", off, new Vector3(8.12f, U, 1.25f), 0f, 0.45f, byHeight: true, collider: false);
+
+        // --- Łazienka (piętro, X 6.9–10.7, Z 4.55–8.7, Y = 3.0) ---
+        var bath = Group("Bathroom", f);
+        K(F, "rugRounded", bath, new Vector3(8.45f, U, 5.20f), 90f, 1.0f, collider: false);
+        K(F, "rugRounded", bath, new Vector3(9.55f, U, 6.10f), 0f, 1.0f, collider: false);
+        K(F, "pottedPlant", bath, new Vector3(7.25f, U, 8.25f), 45f, 0.95f, byHeight: true, collider: false);
+        K(F, "plantSmall1", bath, new Vector3(7.92f, U + 0.85f, 8.39f), 180f, 0.28f, byHeight: true, collider: false);
+        K(F, "trashcan", bath, new Vector3(10.25f, U, 7.95f), -90f, 0.42f, byHeight: true, collider: false);
+
+        // --- Hol parteru i hol piętra ---
         var hall = Group("Hall", f);
-        K(F, "rugRectangle", hall, new Vector3(5.50f, U, 7.75f), 0f, 1.5f, collider: false);
+        K(F, "rugDoormat", hall, new Vector3(5.50f, 0f, 0.68f), 0f, 1.15f, collider: false);
+        K(F, "rugDoormat", hall, new Vector3(5.50f, 0f, 8.28f), 180f, 1.15f, collider: false);
         K(F, "pottedPlant", hall, new Vector3(4.65f, 0f, 0.65f), 45f, 1.1f, byHeight: true, collider: false);
         K(F, "coatRackStanding", hall, new Vector3(6.35f, 0f, 0.60f), 0f, 1.7f, byHeight: true, collider: false);
+        K(F, "lampRoundTable", hall, new Vector3(6.45f, 0.82f, 5.65f), -90f, 0.36f, byHeight: true, collider: false);
+        K(F, "plantSmall2", hall, new Vector3(6.45f, 0.82f, 6.40f), -90f, 0.28f, byHeight: true, collider: false);
+
+        K(F, "rugRectangle", hall, new Vector3(5.50f, U, 7.75f), 0f, 1.55f, collider: false);
+        K(F, "rugRectangle", hall, new Vector3(5.50f, U, 1.45f), 0f, 1.45f, collider: false);
+        var hside = K(F, "sideTableDrawers", hall, new Vector3(4.78f, U, 0.62f), 0f, 0.60f);
+        if (hside != null)
+            K(F, "lampRoundTable", hall, TopOf(hside), 0f, 0.36f, byHeight: true, collider: false);
+        K(F, "pottedPlant", hall, new Vector3(6.28f, U, 8.25f), -135f, 1.0f, byHeight: true, collider: false);
 
         return slots;
     }
@@ -540,23 +629,73 @@ public static partial class HouseBlockoutBuilder
     static void Model2ChristmasInside(Transform house)
     {
         var g = Group("Christmas", house);
+        new GameObject("RichDecorMarker").transform.SetParent(g, false);
         const string H = "Holiday";
 
-        // Kominek w salonie (X ≈ 0.55, Z ≈ 4.40) – dziadki do orzechów po bokach i wieniec
-        K(H, "nutcracker", g, new Vector3(0.62f, 0f, 3.30f), 90f, 0.7f, byHeight: true, collider: false);
-        K(H, "nutcracker", g, new Vector3(0.62f, 0f, 5.50f), 90f, 0.7f, byHeight: true, collider: false);
+        // Kominek w salonie (X ≈ 0.55, Z ≈ 4.40) – dziadki do orzechów, wieniec, lampion i skarpety
+        K(H, "nutcracker", g, new Vector3(0.62f, 0f, 3.30f), 90f, 0.72f, byHeight: true, collider: false);
+        K(H, "nutcracker", g, new Vector3(0.62f, 0f, 5.50f), 90f, 0.72f, byHeight: true, collider: false);
         K(H, "wreath-decorated", g, new Vector3(0.80f, 1.85f, 4.40f), 90f, 0.55f, collider: false);
+        K(H, "lantern", g, new Vector3(0.88f, 0f, 5.18f), 25f, 0.45f, byHeight: true, collider: false);
+        K(H, "sock-red-cane", g, new Vector3(0.76f, 1.15f, 3.95f), 90f, 0.34f, byHeight: true, collider: false);
+        K(H, "sock-green-cane", g, new Vector3(0.76f, 1.15f, 4.85f), 90f, 0.34f, byHeight: true, collider: false);
 
-        // Kuchnia i jadalnia
-        K(H, "gingerbread-man", g, new Vector3(10.35f, 0.90f, 7.15f), -90f, 0.22f, byHeight: true, collider: false);
-        K(H, "gingerbread-woman", g, new Vector3(10.35f, 0.90f, 7.45f), -90f, 0.22f, byHeight: true, collider: false);
+        // Pod choinką w salonie – bogatszy zestaw dekoracyjnych prezentów i świąteczna kolejka
+        K(H, "present-a-cube", g, new Vector3(2.12f, 0f, 0.72f), 20f, 0.42f, collider: false);
+        K(H, "present-b-round", g, new Vector3(0.62f, 0f, 2.28f), -15f, 0.38f, collider: false);
+        K(H, "present-a-rectangle", g, new Vector3(0.72f, 0f, 2.68f), 65f, 0.44f, collider: false);
+        K(H, "present-b-cube", g, new Vector3(2.38f, 0f, 1.25f), -30f, 0.34f, collider: false);
+        K(H, "train-locomotive", g, new Vector3(2.15f, 0f, 2.35f), 135f, 0.42f, collider: false);
+        K(H, "train-wagon", g, new Vector3(1.78f, 0f, 2.68f), 120f, 0.38f, collider: false);
+
+        // Hol parteru i drzwi wejściowe
+        K(H, "wreath-decorated", g, new Vector3(5.50f, 1.68f, 0.24f), 0f, 0.52f, collider: false);
+        K(H, "lantern", g, new Vector3(4.78f, 0f, 8.28f), 15f, 0.48f, byHeight: true, collider: false);
+        K(H, "present-b-rectangle", g, new Vector3(6.25f, 0f, 8.28f), -20f, 0.42f, collider: false);
+        K(H, "candy-cane-red", g, new Vector3(6.45f, 0.82f, 6.03f), -90f, 0.26f, byHeight: true, collider: false);
+
+        // Jadalnia i kuchnia – pierniczki, laski cukrowe, wieniec i lampki
+        K(H, "wreath", g, new Vector3(10.62f, 1.88f, 2.00f), -90f, 0.55f, collider: false);
         K(H, "candy-cane-red", g, new Vector3(9.20f, 0.77f, 1.98f), 0f, 0.25f, byHeight: true, collider: false);
+        K(H, "candy-cane-green", g, new Vector3(9.35f, 0.77f, 2.15f), 30f, 0.24f, byHeight: true, collider: false);
+        K(H, "gingerbread-man", g, new Vector3(9.18f, 0.77f, 1.72f), 20f, 0.20f, byHeight: true, collider: false);
+        K(H, "lights-red", g, new Vector3(9.80f, 0.61f, 3.96f), 180f, 0.65f, collider: false);
+        K(H, "gingerbread-man", g, new Vector3(10.35f, 0.90f, 7.15f), -90f, 0.22f, byHeight: true, collider: false);
+        K(H, "gingerbread-woman", g, new Vector3(10.35f, 0.90f, 7.42f), -90f, 0.22f, byHeight: true, collider: false);
+        K(H, "candy-cane-green", g, new Vector3(8.22f, 0.90f, 6.02f), 45f, 0.24f, byHeight: true, collider: false);
+        K(H, "lights-green", g, new Vector3(8.60f, 2.18f, 8.65f), 180f, 0.95f, collider: false);
 
-        // Choinka i płatki śniegu w pokoju dziecka
-        K(H, "tree-decorated", g, new Vector3(0.75f, U, 7.05f), 90f, 1.15f, byHeight: true);
-        K(H, "snowflake-a", g, new Vector3(2.20f, U + 2.25f, 8.62f), 180f, 0.5f, collider: false);
-        K(H, "snowflake-b", g, new Vector3(2.20f, U + 2.15f, 0.38f), 0f, 0.5f, collider: false);
-        PointLight("KidsTree", g, new Vector3(0.95f, U + 0.95f, 7.05f), new Color(1f, 0.7f, 0.4f), 0.85f, 3.5f);
+        // Garaż – świąteczne akcenty
+        K(H, "wreath", g, new Vector3(15.26f, 1.48f, 5.00f), -90f, 0.55f, collider: false);
+        K(H, "lights-colored", g, new Vector3(13.00f, 1.45f, 8.62f), 180f, 0.95f, collider: false);
+
+        // Piętro – pokój dziecka (choinka, prezenty, skarpety, płatki, lampki)
+        K(H, "tree-decorated", g, new Vector3(0.75f, U, 7.05f), 90f, 1.18f, byHeight: true);
+        K(H, "present-a-cube", g, new Vector3(1.18f, U, 6.72f), 15f, 0.30f, collider: false);
+        K(H, "present-b-round", g, new Vector3(0.68f, U, 6.45f), -20f, 0.28f, collider: false);
+        K(H, "snowflake-a", g, new Vector3(2.20f, U + 2.25f, 8.62f), 180f, 0.52f, collider: false);
+        K(H, "snowflake-c", g, new Vector3(0.38f, U + 2.15f, 6.95f), 90f, 0.46f, collider: false);
+        K(H, "lights-colored", g, new Vector3(1.50f, U + 2.22f, 4.86f), 0f, 0.85f, collider: false);
+        PointLight("KidsTree", g, new Vector3(0.95f, U + 0.95f, 7.05f), new Color(1f, 0.7f, 0.4f), 0.9f, 3.8f);
+
+        // Piętro – sypialnia rodziców
+        K(H, "snowflake-b", g, new Vector3(2.20f, U + 2.15f, 0.38f), 0f, 0.52f, collider: false);
+        K(H, "wreath-decorated", g, new Vector3(2.20f, U + 1.85f, 4.44f), 180f, 0.50f, collider: false);
+        K(H, "candy-cane-red", g, new Vector3(3.92f, U + 0.88f, 1.92f), -90f, 0.24f, byHeight: true, collider: false);
+
+        // Piętro – gabinet (druga mała świąteczna choinka + światełko)
+        K(H, "tree-decorated-snow", g, new Vector3(10.22f, U, 0.68f), -45f, 1.05f, byHeight: true);
+        PointLight("OfficeTree", g, new Vector3(10.05f, U + 0.85f, 0.82f), new Color(1f, 0.74f, 0.42f), 0.75f, 3.2f);
+        K(H, "snowflake-a", g, new Vector3(8.80f, U + 2.20f, 4.28f), 180f, 0.48f, collider: false);
+
+        // Piętro – hol górny i łazienka
+        K(H, "wreath-decorated", g, new Vector3(5.50f, U + 2.10f, 8.62f), 180f, 0.52f, collider: false);
+        K(H, "lantern", g, new Vector3(5.32f, U, 0.58f), 0f, 0.42f, byHeight: true, collider: false);
+        K(H, "snowflake-c", g, new Vector3(8.60f, U + 2.20f, 4.62f), 0f, 0.44f, collider: false);
+
+        // Świąteczne płatki na ścianach salonu
+        K(H, "snowflake-a", g, new Vector3(2.20f, 2.25f, 0.38f), 0f, 0.52f, collider: false);
+        K(H, "snowflake-b", g, new Vector3(4.15f, 2.15f, 5.20f), -90f, 0.48f, collider: false);
     }
 
     static void Model2Items(Transform house, Dictionary<string, GameObject> items, List<(Vector3 pos, float rot)> slots)
