@@ -99,7 +99,7 @@
 }
 
 .cutscene-subtitle {
-    font-size: 28px;
+    font-size: 36px;
     color: var(--snow);
     -unity-font-style: bold;
     -unity-text-align: middle-center;
