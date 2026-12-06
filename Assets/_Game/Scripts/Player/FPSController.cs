@@ -18,6 +18,14 @@ namespace SantaHeist
 
         [Header("Mysz")]
         public float mouseSensitivity = 0.1f;
+        public const string PrefMouseSensitivity = "CC_MouseSensitivity";
+        public static float SensitivityMultiplier { get; private set; } = 1f;
+
+        public static void SetSensitivityMultiplier(float mult)
+        {
+            SensitivityMultiplier = Mathf.Clamp(mult, 0.25f, 3f);
+            PlayerPrefs.SetFloat(PrefMouseSensitivity, SensitivityMultiplier);
+        }
 
         [Header("Wysokość")]
         public float standHeight = 1.8f;
@@ -81,6 +89,7 @@ namespace SantaHeist
 
         void Awake()
         {
+            SensitivityMultiplier = Mathf.Clamp(PlayerPrefs.GetFloat(PrefMouseSensitivity, 1f), 0.25f, 3f);
             cc = GetComponent<CharacterController>();
             Interaction = GetComponent<PlayerInteraction>();
             if (GetComponent<LetterViewModel>() == null)
@@ -150,7 +159,7 @@ namespace SantaHeist
 
             if (mouse != null)
             {
-                Vector2 md = mouse.delta.ReadValue() * mouseSensitivity;
+                Vector2 md = mouse.delta.ReadValue() * (mouseSensitivity * SensitivityMultiplier);
                 if (IsHidden)
                 {
                     // w szafie stoimy przodem do szpary w drzwiach – bez obracania, tylko lekko góra/dół

@@ -133,7 +133,8 @@ namespace SantaHeist
         {
             if (IsFinished) return;
             IsFinished = true;
-            FadeAlpha = 0f;
+            // Zostaw pełną czerń na klatkę przejściową, zanim GameManager przełączy stan na Spawning (zero mignięcia pokoju!)
+            FadeAlpha = 1f;
             Subtitle = null;
             Cleanup();
         }

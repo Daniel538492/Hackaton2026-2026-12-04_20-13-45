@@ -36,6 +36,21 @@
         </ui:VisualElement>
 
         <!-- ===============================================================
+             1C. CHIMNEY EXIT TRANSITION OVERLAY
+             =============================================================== -->
+        <ui:VisualElement name="layer-exiting" class="exit-layer hidden" picking-mode="Ignore">
+            <ui:VisualElement name="exit-tunnel-vignette" class="exit-tunnel-vignette" picking-mode="Ignore" />
+            <ui:VisualElement name="exit-curtain" class="exit-curtain" picking-mode="Ignore">
+                <ui:VisualElement class="exit-curtain-trim" picking-mode="Ignore">
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--red" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--gold" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--pine" />
+                    <ui:VisualElement class="ribbon-seg ribbon-seg--snow" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ===============================================================
              2. ACTIVE GAMEPLAY HUD
              =============================================================== -->
         <ui:VisualElement name="layer-playing" class="playing-layer hidden" picking-mode="Ignore">
@@ -240,6 +255,12 @@
                     <ui:VisualElement class="divider-line" />
                 </ui:VisualElement>
 
+                <ui:VisualElement class="pause-setting-row">
+                    <ui:Label text="Czułość myszy" class="pause-setting-label" />
+                    <ui:Slider name="pause-slider-sens" low-value="25" high-value="300" value="100" class="pause-slider" />
+                    <ui:Label name="pause-label-sens" text="100%" class="pause-setting-val" />
+                </ui:VisualElement>
+
                 <ui:VisualElement class="modal-btn-stack">
                     <ui:Button name="btn-pause-resume" class="hud-btn hud-btn--primary">
                         <ui:Label text="WRÓĆ DO GRY" class="hud-btn-label" picking-mode="Ignore" />
@@ -260,7 +281,7 @@
         <!-- ===============================================================
              5. HOUSE DONE SCORECARD MODAL
              =============================================================== -->
-        <ui:VisualElement name="modal-housedone" class="modal-backdrop hidden">
+        <ui:VisualElement name="modal-housedone" class="modal-backdrop modal-backdrop--solid hidden">
             <ui:VisualElement class="modal-card">
                 <ui:VisualElement class="festive-ribbon">
                     <ui:VisualElement class="ribbon-seg ribbon-seg--red" />

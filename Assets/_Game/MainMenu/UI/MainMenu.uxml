@@ -94,6 +94,14 @@
                     </ui:VisualElement>
 
                     <ui:VisualElement class="setting-row">
+                        <ui:Label text="Czułość myszy" class="setting-label" />
+                        <ui:VisualElement class="setting-slider-group">
+                            <ui:Slider name="slider-sensitivity" low-value="25" high-value="300" value="100" class="setting-slider" />
+                            <ui:Label name="label-sensitivity-val" text="100%" class="setting-value" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="setting-row">
                         <ui:Label text="Muzyka w menu" class="setting-label" />
                         <ui:Button name="btn-toggle-music" text="WŁĄCZONA" class="toggle-btn" />
                     </ui:VisualElement>

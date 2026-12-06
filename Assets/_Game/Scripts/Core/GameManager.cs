@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace SantaHeist
 {
-    public enum GameState { Cutscene, Title, Intro, Spawning, Playing, HouseDone, GameOver, Victory }
+    public enum GameState { Cutscene, Title, Intro, Spawning, Playing, Exiting, HouseDone, GameOver, Victory }
 
     /// Pętla gry: wczytuje kolejne domy, liczy czas i punkty, trzyma worek i prezenty do oddania.
     public class GameManager : MonoBehaviour
@@ -41,6 +41,7 @@ namespace SantaHeist
         public float AlarmFlash { get; private set; }
         public OpeningCutscene Cutscene { get; private set; }
         public ChimneySpawnAnimation SpawnAnim { get; private set; }
+        public ChimneyExitAnimation ExitAnim { get; private set; }
 
         bool openingPlayed;
 
@@ -93,6 +94,12 @@ namespace SantaHeist
                 SpawnAnim.Skip();
                 Destroy(SpawnAnim);
                 SpawnAnim = null;
+            }
+            if (ExitAnim != null)
+            {
+                ExitAnim.Skip();
+                Destroy(ExitAnim);
+                ExitAnim = null;
             }
             Time.timeScale = 1f;
             Paused = false;
@@ -162,6 +169,12 @@ namespace SantaHeist
                 Destroy(SpawnAnim);
                 SpawnAnim = null;
             }
+            if (ExitAnim != null)
+            {
+                ExitAnim.Skip();
+                Destroy(ExitAnim);
+                ExitAnim = null;
+            }
             BeginSpawning();
         }
 
@@ -213,6 +226,13 @@ namespace SantaHeist
                         TimeLeft = 0f;
                         Lose("Świt! Domownicy wstają, a Mikołaj wciąż jest w środku.");
                     }
+                    break;
+
+                case GameState.Exiting:
+                    bool skipExit = ExitAnim != null && ExitAnim.Elapsed > 0.4f &&
+                                    (confirm || kb.escapeKey.wasPressedThisFrame);
+                    if (ExitAnim == null || ExitAnim.IsFinished || skipExit)
+                        FinishExitHouse();
                     break;
 
                 case GameState.HouseDone:
@@ -281,6 +301,12 @@ namespace SantaHeist
                 Destroy(SpawnAnim);
                 SpawnAnim = null;
             }
+            if (ExitAnim != null)
+            {
+                ExitAnim.Skip();
+                Destroy(ExitAnim);
+                ExitAnim = null;
+            }
             State = GameState.Spawning;
             player.ControlEnabled = false;
             SetCursor(true);
@@ -295,6 +321,12 @@ namespace SantaHeist
                 SpawnAnim.Skip();
                 Destroy(SpawnAnim);
                 SpawnAnim = null;
+            }
+            if (ExitAnim != null)
+            {
+                ExitAnim.Skip();
+                Destroy(ExitAnim);
+                ExitAnim = null;
             }
             StartPlaying();
         }
@@ -385,6 +417,29 @@ namespace SantaHeist
             ToDeliver.Clear();
             ToDeliver.AddRange(Sack);
 
+            State = GameState.Exiting;
+            player.ControlEnabled = false;
+            SetCursor(true);
+
+            if (ExitAnim != null)
+            {
+                ExitAnim.Skip();
+                Destroy(ExitAnim);
+                ExitAnim = null;
+            }
+            var chimney = House != null ? House.GetComponentInChildren<ChimneyExit>() : null;
+            ExitAnim = gameObject.AddComponent<ChimneyExitAnimation>();
+            ExitAnim.Begin(player, chimney != null ? chimney.transform : null);
+        }
+
+        void FinishExitHouse()
+        {
+            if (ExitAnim != null)
+            {
+                ExitAnim.Skip();
+                Destroy(ExitAnim);
+                ExitAnim = null;
+            }
             State = GameState.HouseDone;
             player.ControlEnabled = false;
             SetCursor(false);

@@ -190,6 +190,51 @@
 }
 
 /* ============================================================================
+   1C. CHIMNEY EXIT TRANSITION (TUNNEL VIGNETTE + SWEEPING CURTAIN WIPE)
+   ============================================================================ */
+
+.exit-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+.exit-tunnel-vignette {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    border-width: 64px;
+    border-color: rgba(4, 6, 12, 0.92);
+    background-color: rgba(4, 6, 12, 0.25);
+    opacity: 0;
+}
+
+.exit-curtain {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 0%;
+    background-color: #040712;
+    justify-content: flex-end;
+    align-items: stretch;
+    overflow: hidden;
+}
+
+.exit-curtain-trim {
+    flex-direction: row;
+    height: 8px;
+    flex-shrink: 0;
+    border-bottom-width: 2px;
+    border-bottom-color: var(--gold-bright);
+}
+
+/* ============================================================================
    2. FULL-SCREEN PLAY OVERLAYS (CLOSET SLIT, ALARM FLASH, CHASE FRAME)
    ============================================================================ */
 
@@ -799,6 +844,10 @@
     align-items: center;
 }
 
+.modal-backdrop--solid {
+    background-color: #040712;
+}
+
 .modal-card {
     width: 640px;
     flex-direction: column;
@@ -1098,6 +1147,61 @@
     flex-direction: column;
     align-items: stretch;
     flex-shrink: 0;
+}
+
+.pause-setting-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    height: 48px;
+    padding: 0 16px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background-color: rgba(20, 34, 66, 0.78);
+    border-width: 1px;
+    border-color: var(--glass-border);
+}
+
+.pause-setting-label {
+    font-size: 15px;
+    color: var(--frost);
+    -unity-font-style: bold;
+    width: 135px;
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.pause-slider {
+    flex-grow: 1;
+    margin-right: 12px;
+}
+
+.pause-slider .unity-base-slider__tracker {
+    height: 6px;
+    background-color: rgba(198, 216, 240, 0.25);
+    border-radius: 3px;
+    border-width: 0;
+}
+
+.pause-slider .unity-base-slider__dragger {
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    background-color: var(--gold);
+    border-width: 2px;
+    border-color: var(--gold-bright);
+    margin-top: -5px;
+}
+
+.pause-setting-val {
+    width: 52px;
+    font-size: 15px;
+    color: var(--gold-bright);
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    flex-shrink: 0;
+    margin: 0;
 }
 
 .hud-btn {

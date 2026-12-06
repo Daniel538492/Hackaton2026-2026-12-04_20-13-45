@@ -26,6 +26,7 @@ namespace SantaHeist.MainMenu
         const string PrefMusicVolume = "CC_MenuMusicVol";
         const string PrefSfxVolume = "CC_MenuSfxVol";
         const string PrefParallax = "CC_MenuParallax";
+        const string PrefMouseSensitivity = "CC_MouseSensitivity";
 
         UIDocument uiDocument;
         ChristmasDiorama3D diorama;
@@ -45,8 +46,10 @@ namespace SantaHeist.MainMenu
 
         Slider sliderMusic;
         Slider sliderSfx;
+        Slider sliderSensitivity;
         Label labelMusicVal;
         Label labelSfxVal;
+        Label labelSensitivityVal;
         Button btnToggleMusic;
         Button btnToggleFullscreen;
         Button btnToggleParallax;
@@ -65,6 +68,7 @@ namespace SantaHeist.MainMenu
         bool parallaxEnabled;
         float musicVolume = 0.6f;
         float sfxVolume = 0.8f;
+        float mouseSensitivity = 1f;
 
         void Awake()
         {
@@ -121,6 +125,7 @@ namespace SantaHeist.MainMenu
             musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefMusicVolume, 0.6f));
             sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefSfxVolume, 0.8f));
             parallaxEnabled = PlayerPrefs.GetInt(PrefParallax, 1) == 1;
+            mouseSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(PrefMouseSensitivity, 1f), 0.25f, 3f);
         }
 
         void SaveSettings()
@@ -129,6 +134,7 @@ namespace SantaHeist.MainMenu
             PlayerPrefs.SetFloat(PrefMusicVolume, musicVolume);
             PlayerPrefs.SetFloat(PrefSfxVolume, sfxVolume);
             PlayerPrefs.SetInt(PrefParallax, parallaxEnabled ? 1 : 0);
+            PlayerPrefs.SetFloat(PrefMouseSensitivity, mouseSensitivity);
             PlayerPrefs.Save();
         }
 
@@ -153,8 +159,10 @@ namespace SantaHeist.MainMenu
 
             sliderMusic = root.Q<Slider>("slider-music");
             sliderSfx = root.Q<Slider>("slider-sfx");
+            sliderSensitivity = root.Q<Slider>("slider-sensitivity");
             labelMusicVal = root.Q<Label>("label-music-val");
             labelSfxVal = root.Q<Label>("label-sfx-val");
+            labelSensitivityVal = root.Q<Label>("label-sensitivity-val");
             btnToggleMusic = root.Q<Button>("btn-toggle-music");
             btnToggleFullscreen = root.Q<Button>("btn-toggle-fullscreen");
             btnToggleParallax = root.Q<Button>("btn-toggle-parallax");
@@ -178,6 +186,11 @@ namespace SantaHeist.MainMenu
             {
                 sliderSfx.SetValueWithoutNotify(Mathf.Round(sfxVolume * 100f));
                 sliderSfx.RegisterValueChangedCallback(OnSfxSliderChanged);
+            }
+            if (sliderSensitivity != null)
+            {
+                sliderSensitivity.SetValueWithoutNotify(Mathf.Round(mouseSensitivity * 100f));
+                sliderSensitivity.RegisterValueChangedCallback(OnSensitivitySliderChanged);
             }
             if (settingsModal != null)
             {
@@ -212,6 +225,7 @@ namespace SantaHeist.MainMenu
 
             if (sliderMusic != null) sliderMusic.UnregisterValueChangedCallback(OnMusicSliderChanged);
             if (sliderSfx != null) sliderSfx.UnregisterValueChangedCallback(OnSfxSliderChanged);
+            if (sliderSensitivity != null) sliderSensitivity.UnregisterValueChangedCallback(OnSensitivitySliderChanged);
             if (settingsModal != null) settingsModal.UnregisterCallback<PointerDownEvent>(OnSettingsBackdropClicked);
             if (howToModal != null) howToModal.UnregisterCallback<PointerDownEvent>(OnHowToBackdropClicked);
         }
@@ -345,6 +359,13 @@ namespace SantaHeist.MainMenu
             ApplySettings();
         }
 
+        void OnSensitivitySliderChanged(ChangeEvent<float> evt)
+        {
+            mouseSensitivity = Mathf.Clamp(evt.newValue / 100f, 0.25f, 3f);
+            PlayerPrefs.SetFloat(PrefMouseSensitivity, mouseSensitivity);
+            RefreshSettingsUI();
+        }
+
         void OnToggleMusic()
         {
             musicEnabled = !musicEnabled;
@@ -393,6 +414,7 @@ namespace SantaHeist.MainMenu
         {
             if (labelMusicVal != null) labelMusicVal.text = $"{Mathf.RoundToInt(musicVolume * 100f)}%";
             if (labelSfxVal != null) labelSfxVal.text = $"{Mathf.RoundToInt(sfxVolume * 100f)}%";
+            if (labelSensitivityVal != null) labelSensitivityVal.text = $"{Mathf.RoundToInt(mouseSensitivity * 100f)}%";
 
             SetToggleVisual(btnToggleMusic, musicEnabled, "WŁĄCZONA", "WYŁĄCZONA");
             SetToggleVisual(btnToggleFullscreen, Screen.fullScreen, "WŁĄCZONY", "WYŁĄCZONY");

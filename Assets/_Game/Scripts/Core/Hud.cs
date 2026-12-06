@@ -19,6 +19,7 @@ namespace SantaHeist
         // Warstwy i modale
         VisualElement layerCutscene;
         VisualElement layerSpawning;
+        VisualElement layerExiting;
         VisualElement layerPlaying;
         VisualElement modalIntro;
         VisualElement modalPause;
@@ -36,6 +37,10 @@ namespace SantaHeist
         VisualElement eyelidBottom;
         VisualElement spawnCaptionWrap;
         Label spawnCaptionText;
+
+        // Exiting (tunel komina + zsuwająca się kurtyna przejścia)
+        VisualElement exitTunnelVignette;
+        VisualElement exitCurtain;
 
         // Playing: kryjówka, alarm, pościg
         VisualElement closetSlit;
@@ -88,6 +93,8 @@ namespace SantaHeist
         Label btnIntroLabel;
 
         // Modal: Pauza
+        Slider pauseSliderSens;
+        Label pauseLabelSens;
         Button btnPauseResume;
         Button btnPauseRestart;
         Button btnPauseMenu;
@@ -155,6 +162,7 @@ namespace SantaHeist
             // Warstwy
             layerCutscene = root.Q<VisualElement>("layer-cutscene");
             layerSpawning = root.Q<VisualElement>("layer-spawning");
+            layerExiting = root.Q<VisualElement>("layer-exiting");
             layerPlaying = root.Q<VisualElement>("layer-playing");
             modalIntro = root.Q<VisualElement>("modal-intro");
             modalPause = root.Q<VisualElement>("modal-pause");
@@ -172,6 +180,10 @@ namespace SantaHeist
             eyelidBottom = root.Q<VisualElement>("eyelid-bottom");
             spawnCaptionWrap = root.Q<VisualElement>("spawn-caption-wrap");
             spawnCaptionText = root.Q<Label>("spawn-caption-text");
+
+            // Exiting
+            exitTunnelVignette = root.Q<VisualElement>("exit-tunnel-vignette");
+            exitCurtain = root.Q<VisualElement>("exit-curtain");
 
             // Playing overlays
             closetSlit = root.Q<VisualElement>("closet-slit");
@@ -224,6 +236,8 @@ namespace SantaHeist
             btnIntroLabel = root.Q<Label>("btn-intro-label");
 
             // Pause
+            pauseSliderSens = root.Q<Slider>("pause-slider-sens");
+            pauseLabelSens = root.Q<Label>("pause-label-sens");
             btnPauseResume = root.Q<Button>("btn-pause-resume");
             btnPauseRestart = root.Q<Button>("btn-pause-restart");
             btnPauseMenu = root.Q<Button>("btn-pause-menu");
@@ -253,6 +267,13 @@ namespace SantaHeist
             if (btnPauseResume != null) btnPauseResume.clicked += OnPauseResumeClicked;
             if (btnPauseRestart != null) btnPauseRestart.clicked += OnRestartClicked;
             if (btnPauseMenu != null) btnPauseMenu.clicked += OnBackToMenuClicked;
+            if (pauseSliderSens != null)
+            {
+                float pct = Mathf.Round(FPSController.SensitivityMultiplier * 100f);
+                pauseSliderSens.SetValueWithoutNotify(pct);
+                if (pauseLabelSens != null) pauseLabelSens.text = $"{Mathf.RoundToInt(pct)}%";
+                pauseSliderSens.RegisterValueChangedCallback(OnPauseSensitivityChanged);
+            }
             if (btnHouseDoneNext != null) btnHouseDoneNext.clicked += OnHouseDoneNextClicked;
             if (btnEndRestart != null) btnEndRestart.clicked += OnRestartClicked;
             if (btnEndMenu != null) btnEndMenu.clicked += OnBackToMenuClicked;
@@ -264,6 +285,7 @@ namespace SantaHeist
             if (btnPauseResume != null) btnPauseResume.clicked -= OnPauseResumeClicked;
             if (btnPauseRestart != null) btnPauseRestart.clicked -= OnRestartClicked;
             if (btnPauseMenu != null) btnPauseMenu.clicked -= OnBackToMenuClicked;
+            if (pauseSliderSens != null) pauseSliderSens.UnregisterValueChangedCallback(OnPauseSensitivityChanged);
             if (btnHouseDoneNext != null) btnHouseDoneNext.clicked -= OnHouseDoneNextClicked;
             if (btnEndRestart != null) btnEndRestart.clicked -= OnRestartClicked;
             if (btnEndMenu != null) btnEndMenu.clicked -= OnBackToMenuClicked;
@@ -280,12 +302,14 @@ namespace SantaHeist
             bool isCutscene = gm.State == GameState.Cutscene;
             bool isIntro = gm.State == GameState.Intro || gm.State == GameState.Title;
             bool isSpawning = gm.State == GameState.Spawning;
+            bool isExiting = gm.State == GameState.Exiting;
             bool isPlaying = gm.State == GameState.Playing;
             bool isHouseDone = gm.State == GameState.HouseDone;
             bool isEnd = gm.State == GameState.GameOver || gm.State == GameState.Victory;
 
             SetVisible(layerCutscene, isCutscene);
             SetVisible(layerSpawning, isSpawning);
+            SetVisible(layerExiting, isExiting);
             SetVisible(layerPlaying, isPlaying);
             SetVisible(modalIntro, isIntro);
             SetVisible(modalPause, isPlaying && gm.Paused);
@@ -295,6 +319,7 @@ namespace SantaHeist
             if (isCutscene) UpdateCutscene(gm);
             else if (isIntro) UpdateIntro(gm);
             else if (isSpawning) UpdateSpawning(gm);
+            else if (isExiting) UpdateExiting(gm);
             else if (isPlaying) UpdatePlaying(gm);
             else if (isHouseDone) UpdateHouseDone(gm);
             else if (isEnd) UpdateEnd(gm);
@@ -349,6 +374,30 @@ namespace SantaHeist
             bool hasCap = !string.IsNullOrEmpty(anim.Caption);
             SetVisible(spawnCaptionWrap, hasCap);
             if (hasCap) spawnCaptionText.text = anim.Caption;
+        }
+
+        // =====================================================================
+        // CHIMNEY EXIT TRANSITION (TUNEL KOMINA + KURTYNA PRZEJŚCIA)
+        // =====================================================================
+
+        void UpdateExiting(GameManager gm)
+        {
+            var anim = gm.ExitAnim;
+            if (anim == null) return;
+
+            if (exitTunnelVignette != null)
+            {
+                float v = Mathf.Clamp01(anim.TunnelVignette);
+                SetVisible(exitTunnelVignette, v > 0.004f);
+                if (v > 0.004f) exitTunnelVignette.style.opacity = v;
+            }
+
+            if (exitCurtain != null)
+            {
+                float p = Mathf.Clamp01(anim.TransitionProgress);
+                SetVisible(exitCurtain, p > 0.002f);
+                if (p > 0.002f) exitCurtain.style.height = Length.Percent(p * 100f);
+            }
         }
 
         // =====================================================================
@@ -626,6 +675,7 @@ namespace SantaHeist
             if (lastModalState == gm.State && builtEndVictory == victory) return;
             builtEndVictory = victory;
 
+            modalEnd.EnableInClassList("modal-backdrop--solid", victory);
             modalEndCard.EnableInClassList("modal-card--victory", victory);
             modalEndCard.EnableInClassList("modal-card--danger", !victory);
 
@@ -649,6 +699,13 @@ namespace SantaHeist
         {
             var gm = GameManager.I;
             if (gm != null) gm.ConfirmIntroNow();
+        }
+
+        void OnPauseSensitivityChanged(ChangeEvent<float> evt)
+        {
+            FPSController.SetSensitivityMultiplier(evt.newValue / 100f);
+            PlayerPrefs.Save();
+            if (pauseLabelSens != null) pauseLabelSens.text = $"{Mathf.RoundToInt(evt.newValue)}%";
         }
 
         void OnPauseResumeClicked()
