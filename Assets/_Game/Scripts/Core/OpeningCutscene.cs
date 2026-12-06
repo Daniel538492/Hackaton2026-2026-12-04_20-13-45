@@ -78,8 +78,10 @@ namespace SantaHeist
 
         // Czas i dźwięki
         float t;
-        bool sfxInhale, sfxExhale, sfxTick1, sfxTick2, sfxShock, sfxSigh;
+        AudioSource musicSrc;
+        bool sfxInhale, sfxExhale, sfxTick1, sfxTick2, sfxTick3, sfxShock, sfxSigh;
         AudioClip clipInhale, clipExhale, clipTick, clipShock, clipSigh;
+        AudioClip clipCutsceneMusic;
 
         public void Begin(Camera playerCamera)
         {
@@ -184,7 +186,16 @@ namespace SantaHeist
 
             audioSrc = stage.gameObject.AddComponent<AudioSource>();
             audioSrc.spatialBlend = 0f;
-            audioSrc.volume = 0.72f;
+            audioSrc.volume = 0.85f;
+
+            musicSrc = stage.gameObject.AddComponent<AudioSource>();
+            musicSrc.spatialBlend = 0f;
+            musicSrc.loop = false;
+            musicSrc.clip = clipCutsceneMusic;
+            bool musicOn = PlayerPrefs.GetInt("CC_MenuMusicEnabled", 1) == 1;
+            float musicVol = Mathf.Clamp01(PlayerPrefs.GetFloat("CC_MenuMusicVol", 0.6f));
+            musicSrc.volume = musicOn ? musicVol * 0.50f : 0f;
+            if (musicOn && clipCutsceneMusic != null) musicSrc.Play();
 
             // Materiały URP/Lit dla pokoju i rekwizytów bez gotowych prefabów
             var mFloor = MakeMat(new Color(0.18f, 0.12f, 0.08f), 0.18f);
@@ -579,6 +590,7 @@ namespace SantaHeist
             go.transform.localPosition = new Vector3(0f, 0.5f, 0f);
 
             var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.startLifetime = new ParticleSystem.MinMaxCurve(2.2f, 3.4f);
@@ -628,6 +640,7 @@ namespace SantaHeist
             var go = new GameObject("WalletDustPS");
             go.transform.SetParent(parent, false);
             var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main;
             main.playOnAwake = false;
             main.loop = false;
@@ -694,13 +707,19 @@ namespace SantaHeist
             else if (t < 17.5f) Subtitle = "<color=#ffd54a>Trudno... trzeba będzie pożyczyć po sąsiedzku.</color>";
             else Subtitle = null;
 
+            // Płynne wyciszenie muzyki przy końcu cutscenki
+            float audioFade = 1f - FadeAlpha;
+            if (musicSrc != null && PlayerPrefs.GetInt("CC_MenuMusicEnabled", 1) == 1)
+                musicSrc.volume = Mathf.Clamp01(PlayerPrefs.GetFloat("CC_MenuMusicVol", 0.6f)) * 0.50f * audioFade;
+
             // Dźwięki
-            if (t >= 1.2f && !sfxInhale) { sfxInhale = true; PlayClip(clipInhale, 0.45f); }
-            if (t >= 2.5f && !sfxExhale) { sfxExhale = true; PlayClip(clipExhale, 0.50f); }
-            if (t >= 4.4f && !sfxTick1) { sfxTick1 = true; PlayClip(clipTick, 0.65f); }
-            if (t >= 5.4f && !sfxTick2) { sfxTick2 = true; PlayClip(clipTick, 0.72f); }
-            if (t >= 7.15f && !sfxShock) { sfxShock = true; PlayClip(clipShock, 0.85f); }
-            if (t >= 14.3f && !sfxSigh) { sfxSigh = true; PlayClip(clipSigh, 0.55f); }
+            if (t >= 1.2f && !sfxInhale) { sfxInhale = true; PlayClip(clipInhale, 0.55f); }
+            if (t >= 2.5f && !sfxExhale) { sfxExhale = true; PlayClip(clipExhale, 0.60f); }
+            if (t >= 4.4f && !sfxTick1) { sfxTick1 = true; PlayClip(clipTick, 0.70f); }
+            if (t >= 5.4f && !sfxTick2) { sfxTick2 = true; PlayClip(clipTick, 0.80f); }
+            if (t >= 6.3f && !sfxTick3) { sfxTick3 = true; PlayClip(clipTick, 0.90f); }
+            if (t >= 7.10f && !sfxShock) { sfxShock = true; PlayClip(clipShock, 0.92f); }
+            if (t >= 14.3f && !sfxSigh) { sfxSigh = true; PlayClip(clipSigh, 0.68f); }
 
             // ----------------------------------------------------------------- Pozowanie Mikołaja (kości humanoida)
             PoseSanta(dt);
@@ -1131,32 +1150,176 @@ namespace SantaHeist
         void BuildAudio()
         {
             var rng = new System.Random(1337);
-            clipInhale = MakeClip("CutsceneInhale", 0.7f, s =>
-                (float)(rng.NextDouble() * 2 - 1) * 0.16f * Mathf.Clamp01(s / 0.15f) * Mathf.Clamp01((0.7f - s) / 0.25f));
 
-            clipExhale = MakeClip("CutsceneExhale", 0.9f, s =>
+            // 1. Zaciągnięcie się papierosem (miękki szum oddechu + delikatny skwierk żaru)
+            float lpIn = 0f;
+            clipInhale = MakeClip("CutsceneInhale", 0.80f, s =>
             {
-                float n = (float)(rng.NextDouble() * 2 - 1);
-                float groan = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(140f, 100f, s / 0.9f) * s) * 0.18f;
-                return (n * 0.20f + groan) * Mathf.Clamp01(s / 0.1f) * Mathf.Clamp01((0.9f - s) / 0.35f);
+                float w = (float)(rng.NextDouble() * 2 - 1);
+                lpIn = lpIn * 0.82f + w * 0.18f;
+                float sizzle = (rng.NextDouble() > 0.975 ? (float)(rng.NextDouble() * 0.25) : 0f);
+                float env = Mathf.Clamp01(s / 0.18f) * Mathf.Clamp01((0.80f - s) / 0.25f);
+                return (lpIn * 0.42f + sizzle) * env;
             });
 
-            clipTick = MakeClip("CutsceneTick", 0.08f, s =>
-                Mathf.Sin(2f * Mathf.PI * 1900f * s) * Mathf.Exp(-s * 65f) * 0.55f);
-
-            clipShock = MakeClip("CutsceneShock", 1.0f, s =>
+            // 2. Ciężkie, skacowane westchnienie z wydechem dymu
+            float lpEx = 0f;
+            clipExhale = MakeClip("CutsceneExhale", 1.05f, s =>
             {
-                float v = Mathf.Sin(2f * Mathf.PI * 220f * s) + Mathf.Sin(2f * Mathf.PI * 311f * s) * 0.8f
-                          + Mathf.Sin(2f * Mathf.PI * 466f * s) * 0.7f + Mathf.Sin(2f * Mathf.PI * 622f * s) * 0.5f;
-                return v * 0.22f * Mathf.Clamp01(s / 0.015f) * Mathf.Exp(-s * 3.2f);
+                float w = (float)(rng.NextDouble() * 2 - 1);
+                lpEx = lpEx * 0.86f + w * 0.14f;
+                float f = Mathf.Lerp(138f, 92f, s / 1.05f);
+                float groan = (Mathf.Sin(2f * Mathf.PI * f * s) * 0.7f + Mathf.Sin(2f * Mathf.PI * f * 2f * s) * 0.3f) * 0.18f;
+                float env = Mathf.Clamp01(s / 0.12f) * Mathf.Clamp01((1.05f - s) / 0.42f);
+                return (lpEx * 0.48f + groan) * env;
             });
 
-            clipSigh = MakeClip("CutsceneSigh", 1.1f, s =>
+            // 3. Wyraźne mechaniczne tyknięcie zegarka (podwójny impuls wychwytu + lekki metaliczny pogłos)
+            clipTick = MakeClip("CutsceneTick", 0.14f, s =>
             {
-                float n = (float)(rng.NextDouble() * 2 - 1);
-                float tone = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(130f, 82f, s / 1.1f) * s) * 0.16f;
-                return (n * 0.15f + tone) * Mathf.Clamp01(s / 0.12f) * Mathf.Clamp01((1.1f - s) / 0.45f);
+                float click1 = Mathf.Sin(2f * Mathf.PI * 2450f * s) * Mathf.Exp(-s * 85f) * 0.50f;
+                float click2 = s > 0.018f ? Mathf.Sin(2f * Mathf.PI * 1720f * (s - 0.018f)) * Mathf.Exp(-(s - 0.018f) * 58f) * 0.32f : 0f;
+                float body = Mathf.Sin(2f * Mathf.PI * 480f * s) * Mathf.Exp(-s * 42f) * 0.18f;
+                return click1 + click2 + body;
             });
+
+            // 4. Dramatyczny akord szoku (spóźniony na Wigilię!): głęboki sub-bas + dysonansowe dzwonki w stylu Main Menu (molowy tryton)
+            clipShock = MakeClip("CutsceneShock", 1.45f, s =>
+            {
+                float sub = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(98f, 52f, Mathf.Clamp01(s / 0.9f)) * s) * Mathf.Exp(-s * 2.4f) * 0.48f;
+                float bells =
+                    CutsceneBell(s, 0.00f, 293.66f, 2.8f) * 0.28f + // D4
+                    CutsceneBell(s, 0.00f, 311.13f, 2.6f) * 0.26f + // Eb4 (napięty półton!)
+                    CutsceneBell(s, 0.01f, 415.30f, 2.4f) * 0.26f + // Ab4 (tryton!)
+                    CutsceneBell(s, 0.02f, 587.33f, 3.2f) * 0.22f + // D5
+                    CutsceneBell(s, 0.03f, 622.25f, 3.0f) * 0.20f;  // Eb5
+                float hit = (float)(rng.NextDouble() * 2 - 1) * Mathf.Exp(-s * 24f) * 0.28f;
+                return (sub + bells + hit) * Mathf.Clamp01(s / 0.008f);
+            });
+
+            // 5. Zrezygnowane westchnienie nad pustym portfelem + 2 smutne opadające nutki zepsutej pozytywki
+            float lpSigh = 0f;
+            clipSigh = MakeClip("CutsceneSigh", 1.55f, s =>
+            {
+                float w = (float)(rng.NextDouble() * 2 - 1);
+                lpSigh = lpSigh * 0.88f + w * 0.12f;
+                float sighEnv = Mathf.Clamp01(s / 0.14f) * Mathf.Clamp01((1.2f - s) / 0.5f);
+                float sigh = (lpSigh * 0.35f + Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(122f, 78f, Mathf.Clamp01(s / 1.1f)) * s) * 0.12f) * Mathf.Max(0f, sighEnv);
+                float sadNotes =
+                    CutsceneBell(s, 0.10f, 349.23f, 3.5f) * 0.24f + // F4
+                    CutsceneBell(s, 0.55f, 293.66f, 2.4f) * 0.26f;  // D4
+                return sigh + sadNotes;
+            });
+
+            // 6. Klimatyczna, mroczna muzyka cutscenki (18 s): NIE wesoła — skacowana molowa pozytywka -> napięty puls spóźnienia -> smutny finał
+            clipCutsceneMusic = BuildCutsceneMusic(18.0f);
+        }
+
+        AudioClip BuildCutsceneMusic(float length)
+        {
+            const int rate = 44100;
+            int n = Mathf.CeilToInt(length * rate);
+            var data = new float[n];
+
+            // --- CZĘŚĆ A (0.0 – 6.9 s): Skacowana, melancholijna, lekko rozstrojona pozytywka w D-moll + ciemny basowy dron
+            // (Kontrast wobec wesołej pozytywki z Main Menu!)
+            float[] sadMelody = { 587.33f, 523.25f, 440.00f, 466.16f, 440.00f, 349.23f, 329.63f, 293.66f }; // D5 C5 A4 Bb4 A4 F4 E4 D4
+            float[] sadTimes  = { 0.35f,   1.20f,   2.05f,   2.95f,   3.80f,   4.65f,   5.45f,   6.15f };
+            for (int m = 0; m < sadMelody.Length; m++)
+            {
+                AddBellNote(data, rate, sadTimes[m], 1.8f, sadMelody[m] * 0.996f, 2.8f, 0.17f); // lekkie rozstrojenie na kacu
+            }
+
+            // Ciemny dron wiolonczeli / basu pod częścią A (D2 -> Bb1 -> A1)
+            AddPadNote(data, rate, 0.0f, 3.6f, 73.42f, 0.24f);  // D2
+            AddPadNote(data, rate, 3.2f, 2.2f, 58.27f, 0.22f);  // Bb1
+            AddPadNote(data, rate, 5.0f, 2.1f, 55.00f, 0.24f);  // A1
+
+            // --- CZĘŚĆ B (7.3 – 14.0 s): PANIKA! Mikołaj się spóźnił — napięty, tykający molowy puls + nerwowe pizzicato
+            float pulseStep = 0.28f;
+            float[] panicBass = { 146.83f, 146.83f, 155.56f, 146.83f, 130.81f, 146.83f, 164.81f, 155.56f }; // D3 D3 Eb3 D3 C3 D3 E3 Eb3
+            int stepIdx = 0;
+            for (float ts = 7.35f; ts < 13.95f; ts += pulseStep)
+            {
+                float bf = panicBass[stepIdx % panicBass.Length];
+                AddPluckBass(data, rate, ts, 0.32f, bf, (stepIdx % 2 == 0) ? 0.24f : 0.16f);
+                // Nerwowe, wysokie tyknięcia zegarowe na „i”
+                if (stepIdx % 2 == 1)
+                    AddBellNote(data, rate, ts, 0.22f, 1174.66f, 22f, 0.09f); // D6
+                // Niepokojący molowy akcent co 4 kroki
+                if (stepIdx % 4 == 0)
+                    AddBellNote(data, rate, ts, 0.9f, (stepIdx % 8 == 0) ? 622.25f : 587.33f, 5.0f, 0.14f); // Eb5 / D5
+                stepIdx++;
+            }
+
+            // --- CZĘŚĆ C (14.0 – 17.8 s): Pusty portfel — pustka, samotny ciemny bas + 3 smutne akordy pozytywki
+            AddPadNote(data, rate, 14.0f, 3.8f, 73.42f, 0.22f); // D2
+            AddBellNote(data, rate, 14.25f, 2.0f, 440.00f, 2.2f, 0.15f); // A4
+            AddBellNote(data, rate, 15.10f, 2.0f, 349.23f, 2.2f, 0.15f); // F4
+            AddBellNote(data, rate, 16.00f, 2.0f, 293.66f, 1.8f, 0.18f); // D4
+
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -0.95f, 0.95f);
+            var clip = AudioClip.Create("CutsceneNoirScore", n, 1, rate, false);
+            clip.SetData(data, 0);
+            createdAssets.Add(clip);
+            return clip;
+        }
+
+        static float CutsceneBell(float t, float delay, float freq, float decay)
+        {
+            float nt = t - delay;
+            if (nt < 0f) return 0f;
+            float env = Mathf.Min(1f, nt / 0.008f) * Mathf.Exp(-nt * decay);
+            return (Mathf.Sin(2f * Mathf.PI * freq * nt) * 0.72f +
+                    Mathf.Sin(2f * Mathf.PI * freq * 2f * nt) * 0.20f +
+                    Mathf.Sin(2f * Mathf.PI * freq * 3f * nt) * 0.08f) * env;
+        }
+
+        static void AddBellNote(float[] data, int rate, float startSec, float durSec, float freq, float decay, float amp)
+        {
+            int start = Mathf.FloorToInt(startSec * rate);
+            int len = Mathf.FloorToInt(durSec * rate);
+            for (int j = 0; j < len && start + j < data.Length; j++)
+            {
+                if (start + j < 0) continue;
+                float s = j / (float)rate;
+                float env = Mathf.Min(1f, s / 0.008f) * Mathf.Exp(-s * decay);
+                float tone = Mathf.Sin(2f * Mathf.PI * freq * s) * 0.72f +
+                             Mathf.Sin(2f * Mathf.PI * freq * 2f * s) * 0.20f +
+                             Mathf.Sin(2f * Mathf.PI * freq * 3f * s) * 0.08f;
+                data[start + j] += tone * env * amp;
+            }
+        }
+
+        static void AddPadNote(float[] data, int rate, float startSec, float durSec, float freq, float amp)
+        {
+            int start = Mathf.FloorToInt(startSec * rate);
+            int len = Mathf.FloorToInt(durSec * rate);
+            for (int j = 0; j < len && start + j < data.Length; j++)
+            {
+                if (start + j < 0) continue;
+                float s = j / (float)rate;
+                float env = Mathf.Clamp01(s / 0.45f) * Mathf.Clamp01((durSec - s) / 0.65f);
+                float tone = Mathf.Sin(2f * Mathf.PI * freq * s) * 0.72f +
+                             Mathf.Sin(2f * Mathf.PI * freq * 2f * s) * 0.22f +
+                             Mathf.Sin(2f * Mathf.PI * freq * 3f * s) * 0.06f;
+                data[start + j] += tone * env * amp;
+            }
+        }
+
+        static void AddPluckBass(float[] data, int rate, float startSec, float durSec, float freq, float amp)
+        {
+            int start = Mathf.FloorToInt(startSec * rate);
+            int len = Mathf.FloorToInt(durSec * rate);
+            for (int j = 0; j < len && start + j < data.Length; j++)
+            {
+                if (start + j < 0) continue;
+                float s = j / (float)rate;
+                float env = Mathf.Min(1f, s / 0.006f) * Mathf.Exp(-s * 12f);
+                float tone = Mathf.Sin(2f * Mathf.PI * freq * s) * 0.78f +
+                             Mathf.Sin(2f * Mathf.PI * freq * 2f * s) * 0.22f;
+                data[start + j] += tone * env * amp;
+            }
         }
 
         AudioClip MakeClip(string name, float length, Func<float, float> wave)
@@ -1164,7 +1327,7 @@ namespace SantaHeist
             const int rate = 44100;
             int n = Mathf.CeilToInt(length * rate);
             var data = new float[n];
-            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(wave(i / (float)rate), -1f, 1f);
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(wave(i / (float)rate), -0.95f, 0.95f);
             var clip = AudioClip.Create(name, n, 1, rate, false);
             clip.SetData(data, 0);
             createdAssets.Add(clip);
@@ -1173,7 +1336,8 @@ namespace SantaHeist
 
         void PlayClip(AudioClip clip, float vol)
         {
-            if (audioSrc != null && clip != null) audioSrc.PlayOneShot(clip, vol);
+            float v = vol * Sfx.MasterVolume;
+            if (audioSrc != null && clip != null && v > 0.001f) audioSrc.PlayOneShot(clip, v);
         }
 
         // =====================================================================
